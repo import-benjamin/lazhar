@@ -1,0 +1,10 @@
+{
+  "id": "lazhar.network-lite",
+  "name": "Network-lite",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "A small network modeling language for topologies, endpoints, firewall chains, and iptables rules.",
+  "contributes": {
+    "metamodels": [{ "id": "network-lite", "file": "./metamodels/network-lite.json" }]
+  }
+}

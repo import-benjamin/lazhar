@@ -1,0 +1,12 @@
+{
+  "id": "lazhar.sysml-lite",
+  "name": "SysML-lite",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "A SysML-inspired metamodel: requirements, structure (block/part/port/interface), and light behavior. Not a SysML compliance claim.",
+  "contributes": {
+    "metamodels": [
+      { "id": "sysml-lite", "file": "./metamodels/sysml-lite.json" }
+    ]
+  }
+}

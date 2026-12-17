@@ -1,0 +1,30 @@
+[
+  {
+    "key": "cuisine-lite",
+    "pluginId": "lazhar.cuisine-lite",
+    "name": "Cuisine-lite",
+    "version": "0.1.0",
+    "url": "/plugins/cuisine-lite/metamodels/cuisine-lite.json"
+  },
+  {
+    "key": "essential-lite",
+    "pluginId": "lazhar.essential-lite",
+    "name": "Essential-lite",
+    "version": "0.1.0",
+    "url": "/plugins/essential-lite/metamodels/essential-lite.json"
+  },
+  {
+    "key": "network-lite",
+    "pluginId": "lazhar.network-lite",
+    "name": "Network-lite",
+    "version": "0.1.0",
+    "url": "/plugins/network-lite/metamodels/network-lite.json"
+  },
+  {
+    "key": "sysml-lite",
+    "pluginId": "lazhar.sysml-lite",
+    "name": "SysML-lite",
+    "version": "0.1.0",
+    "url": "/plugins/sysml-lite/metamodels/sysml-lite.json"
+  }
+]

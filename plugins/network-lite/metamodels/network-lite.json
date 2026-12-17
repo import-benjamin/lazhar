@@ -1,0 +1,466 @@
+{
+  "id": "lazhar.network-lite/network-lite",
+  "name": "Network-lite",
+  "version": "0.1.0",
+  "source": "Lazhar network modeling subset",
+  "categories": [
+    { "id": "topology", "name": "Topology", "description": "Networks, routers, interfaces, subnets, hosts, and zones" },
+    { "id": "firewall", "name": "Firewall", "description": "Firewall chains and rules for controlling traffic" },
+    {
+      "id": "flows",
+      "name": "Flows & matrices",
+      "description": "Directed flows and matrices describing allowed network traffic"
+    }
+  ],
+  "elementTypes": [
+    {
+      "id": "NetworkElement",
+      "name": "Network Element",
+      "categoryId": "topology",
+      "abstract": true,
+      "description": "Base type for all network-lite elements, with an optional documentation note.",
+      "properties": [
+        {
+          "id": "doc",
+          "name": "doc",
+          "type": { "kind": "string" },
+          "description": "Optional documentation for this element."
+        }
+      ]
+    },
+    {
+      "id": "NetworkComponent",
+      "name": "Network Component",
+      "categoryId": "topology",
+      "abstract": true,
+      "description": "Base type for components that can belong to a network."
+    },
+    {
+      "id": "NetworkEndpoint",
+      "name": "Network Endpoint",
+      "categoryId": "topology",
+      "abstract": true,
+      "description": "Base type for addresses, interfaces, subnets, hosts, and zones that can be matched by rules or flows."
+    },
+    {
+      "id": "Network",
+      "name": "Network",
+      "categoryId": "topology",
+      "description": "Represents a complete network or network namespace containing topology, firewall, and flow components.",
+      "properties": [
+        {
+          "id": "domain",
+          "name": "domain",
+          "type": { "kind": "string" },
+          "description": "Optional administrative or technical domain name."
+        }
+      ]
+    },
+    {
+      "id": "Interface",
+      "name": "Interface",
+      "categoryId": "topology",
+      "description": "Represents a network interface and the address assigned to it.",
+      "properties": [
+        {
+          "id": "address",
+          "name": "address",
+          "type": { "kind": "string" },
+          "required": true,
+          "description": "Interface address, preferably in CIDR notation."
+        },
+        {
+          "id": "mtu",
+          "name": "mtu",
+          "type": { "kind": "number", "min": 0, "integer": true },
+          "description": "Optional maximum transmission unit."
+        }
+      ]
+    },
+    {
+      "id": "Subnet",
+      "name": "Subnet",
+      "categoryId": "topology",
+      "description": "Represents an IP subnet in CIDR notation.",
+      "properties": [
+        {
+          "id": "cidr",
+          "name": "cidr",
+          "type": { "kind": "string" },
+          "required": true,
+          "description": "Subnet address and prefix, for example 192.168.1.0/24."
+        }
+      ]
+    },
+    {
+      "id": "Host",
+      "name": "Host",
+      "categoryId": "topology",
+      "description": "Represents a host with an IP address that can participate in network connections.",
+      "properties": [
+        {
+          "id": "address",
+          "name": "address",
+          "type": { "kind": "string" },
+          "required": true,
+          "description": "Host IP address or CIDR address."
+        }
+      ]
+    },
+    {
+      "id": "Router",
+      "name": "Router",
+      "categoryId": "topology",
+      "description": "Represents a router, its interfaces, autonomous system number, and routed subnets.",
+      "properties": [
+        {
+          "id": "asn",
+          "name": "asn",
+          "type": { "kind": "number", "min": 1, "max": 65535, "integer": true },
+          "description": "Optional autonomous system number used for routing configuration."
+        },
+        {
+          "id": "loopback",
+          "name": "loopback",
+          "type": { "kind": "string" },
+          "description": "Optional router loopback address."
+        }
+      ]
+    },
+    {
+      "id": "NetworkZone",
+      "name": "Network Zone",
+      "categoryId": "topology",
+      "description": "Represents a logical network zone such as LAN, DMZ, WAN, or management, for use in flow matrices.",
+      "properties": [
+        {
+          "id": "cidr",
+          "name": "cidr",
+          "type": { "kind": "string" },
+          "description": "Optional address range represented by the zone."
+        },
+        {
+          "id": "type",
+          "name": "type",
+          "type": { "kind": "enum", "values": ["internal", "dmz", "external", "management"] },
+          "description": "Optional zone classification."
+        }
+      ]
+    },
+    {
+      "id": "FirewallChain",
+      "name": "Firewall Chain",
+      "categoryId": "firewall",
+      "description": "Represents an iptables chain and its optional default policy.",
+      "properties": [
+        {
+          "id": "table",
+          "name": "table",
+          "type": { "kind": "enum", "values": ["filter", "nat", "mangle", "raw", "security"] },
+          "default": "filter",
+          "description": "Iptables table containing the chain."
+        },
+        {
+          "id": "policy",
+          "name": "policy",
+          "type": { "kind": "enum", "values": ["ACCEPT", "DROP", "REJECT"] },
+          "description": "Optional default policy for built-in chains."
+        }
+      ]
+    },
+    {
+      "id": "FirewallRule",
+      "name": "Firewall Rule",
+      "categoryId": "firewall",
+      "description": "Describes one iptables rule, including its matches and target action.",
+      "properties": [
+        {
+          "id": "table",
+          "name": "table",
+          "type": { "kind": "enum", "values": ["filter", "nat", "mangle", "raw", "security"] },
+          "default": "filter",
+          "description": "Iptables table containing this rule."
+        },
+        {
+          "id": "chain",
+          "name": "chain",
+          "type": { "kind": "string" },
+          "required": true,
+          "description": "Destination chain name; may instead be supplied by an includes relationship."
+        },
+        {
+          "id": "action",
+          "name": "action",
+          "type": { "kind": "enum", "values": ["ACCEPT", "DROP", "REJECT", "LOG", "RETURN"] },
+          "required": true,
+          "description": "Iptables target action."
+        },
+        {
+          "id": "protocol",
+          "name": "protocol",
+          "type": { "kind": "enum", "values": ["all", "tcp", "udp", "icmp", "icmpv6"] },
+          "default": "all",
+          "description": "IP protocol to match; all omits the protocol match."
+        },
+        {
+          "id": "source",
+          "name": "source",
+          "type": { "kind": "string" },
+          "description": "Optional source IP or CIDR; may instead be supplied by a matches-source relationship."
+        },
+        {
+          "id": "destination",
+          "name": "destination",
+          "type": { "kind": "string" },
+          "description": "Optional destination IP or CIDR; may instead be supplied by a matches-destination relationship."
+        },
+        {
+          "id": "sourcePort",
+          "name": "sourcePort",
+          "type": { "kind": "string" },
+          "description": "Optional TCP or UDP source port or port range."
+        },
+        {
+          "id": "destinationPort",
+          "name": "destinationPort",
+          "type": { "kind": "string" },
+          "description": "Optional TCP or UDP destination port or port range."
+        },
+        {
+          "id": "inInterface",
+          "name": "inInterface",
+          "type": { "kind": "string" },
+          "description": "Optional input interface name."
+        },
+        {
+          "id": "outInterface",
+          "name": "outInterface",
+          "type": { "kind": "string" },
+          "description": "Optional output interface name."
+        },
+        {
+          "id": "comment",
+          "name": "comment",
+          "type": { "kind": "string" },
+          "description": "Optional human-readable rule comment."
+        }
+      ]
+    },
+    {
+      "id": "FlowMatrix",
+      "name": "Flow Matrix",
+      "categoryId": "flows",
+      "description": "Represents a collection of directed flows between network endpoints or zones."
+    },
+    {
+      "id": "Flow",
+      "name": "Flow",
+      "categoryId": "flows",
+      "description": "Describes directed traffic between a source and destination, for use in a flow matrix or firewall export.",
+      "properties": [
+        {
+          "id": "table",
+          "name": "table",
+          "type": { "kind": "enum", "values": ["filter", "nat", "mangle", "raw", "security"] },
+          "default": "filter",
+          "description": "Optional iptables table used when exporting this flow."
+        },
+        {
+          "id": "chain",
+          "name": "chain",
+          "type": { "kind": "string" },
+          "default": "INPUT",
+          "description": "Optional iptables chain used when exporting this flow; defaults to INPUT."
+        },
+        {
+          "id": "action",
+          "name": "action",
+          "type": { "kind": "enum", "values": ["ALLOW", "DENY", "LOG"] },
+          "default": "ALLOW",
+          "description": "Flow effect: ALLOW becomes ACCEPT, DENY becomes DROP, and LOG becomes LOG."
+        },
+        {
+          "id": "protocol",
+          "name": "protocol",
+          "type": { "kind": "enum", "values": ["all", "tcp", "udp", "icmp", "icmpv6"] },
+          "default": "all",
+          "description": "IP protocol carried by the flow."
+        },
+        {
+          "id": "source",
+          "name": "source",
+          "type": { "kind": "string" },
+          "description": "Optional source address; may instead be supplied by a matches-source relationship."
+        },
+        {
+          "id": "destination",
+          "name": "destination",
+          "type": { "kind": "string" },
+          "description": "Optional destination address; may instead be supplied by a matches-destination relationship."
+        },
+        {
+          "id": "sourcePort",
+          "name": "sourcePort",
+          "type": { "kind": "string" },
+          "description": "Optional TCP or UDP source port or range."
+        },
+        {
+          "id": "destinationPort",
+          "name": "destinationPort",
+          "type": { "kind": "string" },
+          "description": "Optional TCP or UDP destination port or range."
+        },
+        {
+          "id": "inInterface",
+          "name": "inInterface",
+          "type": { "kind": "string" },
+          "description": "Optional input interface name."
+        },
+        {
+          "id": "outInterface",
+          "name": "outInterface",
+          "type": { "kind": "string" },
+          "description": "Optional output interface name."
+        },
+        {
+          "id": "comment",
+          "name": "comment",
+          "type": { "kind": "string" },
+          "description": "Optional human-readable flow comment."
+        }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "id": "contains",
+      "name": "Contains",
+      "category": "structural",
+      "description": "Associates a network with one of its components."
+    },
+    {
+      "id": "includes",
+      "name": "Includes",
+      "category": "structural",
+      "description": "Associates a firewall chain with rules or a flow matrix with flows."
+    },
+    {
+      "id": "matchesSource",
+      "name": "Matches source",
+      "category": "dependency",
+      "description": "Identifies an endpoint used as a rule or flow's source match."
+    },
+    {
+      "id": "matchesDestination",
+      "name": "Matches destination",
+      "category": "dependency",
+      "description": "Identifies an endpoint used as a rule or flow's destination match."
+    },
+    {
+      "id": "connects",
+      "name": "Connects",
+      "category": "dynamic",
+      "description": "Connects a host to an interface or an interface to a subnet."
+    },
+    {
+      "id": "routesTo",
+      "name": "Routes to",
+      "category": "dynamic",
+      "description": "Associates an interface or router with a routed subnet."
+    },
+    {
+      "id": "hasInterface",
+      "name": "Has interface",
+      "category": "structural",
+      "description": "Associates a router with one of its interfaces."
+    }
+  ],
+  "specializations": [
+    { "childTypeId": "NetworkComponent", "parentTypeId": "NetworkElement" },
+    { "childTypeId": "NetworkEndpoint", "parentTypeId": "NetworkComponent" },
+    { "childTypeId": "Network", "parentTypeId": "NetworkElement" },
+    { "childTypeId": "Interface", "parentTypeId": "NetworkEndpoint" },
+    { "childTypeId": "Subnet", "parentTypeId": "NetworkEndpoint" },
+    { "childTypeId": "Host", "parentTypeId": "NetworkEndpoint" },
+    { "childTypeId": "Router", "parentTypeId": "NetworkComponent" },
+    { "childTypeId": "NetworkZone", "parentTypeId": "NetworkEndpoint" },
+    { "childTypeId": "FirewallChain", "parentTypeId": "NetworkComponent" },
+    { "childTypeId": "FirewallRule", "parentTypeId": "NetworkComponent" },
+    { "childTypeId": "FlowMatrix", "parentTypeId": "NetworkComponent" },
+    { "childTypeId": "Flow", "parentTypeId": "NetworkComponent" }
+  ],
+  "tripleRules": [
+    {
+      "sourceTypeId": "Network",
+      "relationshipTypeId": "contains",
+      "targetTypeId": "NetworkComponent",
+      "description": "A network contains its topology, firewall, and flow components."
+    },
+    {
+      "sourceTypeId": "FirewallChain",
+      "relationshipTypeId": "includes",
+      "targetTypeId": "FirewallRule",
+      "description": "A chain includes the rules evaluated by that chain."
+    },
+    {
+      "sourceTypeId": "FlowMatrix",
+      "relationshipTypeId": "includes",
+      "targetTypeId": "Flow",
+      "description": "A flow matrix includes its directed flows."
+    },
+    {
+      "sourceTypeId": "FirewallRule",
+      "relationshipTypeId": "matchesSource",
+      "targetTypeId": "NetworkEndpoint",
+      "description": "A firewall rule can match a source endpoint."
+    },
+    {
+      "sourceTypeId": "FirewallRule",
+      "relationshipTypeId": "matchesDestination",
+      "targetTypeId": "NetworkEndpoint",
+      "description": "A firewall rule can match a destination endpoint."
+    },
+    {
+      "sourceTypeId": "Flow",
+      "relationshipTypeId": "matchesSource",
+      "targetTypeId": "NetworkEndpoint",
+      "description": "A flow can match a source endpoint or zone."
+    },
+    {
+      "sourceTypeId": "Flow",
+      "relationshipTypeId": "matchesDestination",
+      "targetTypeId": "NetworkEndpoint",
+      "description": "A flow can match a destination endpoint or zone."
+    },
+    {
+      "sourceTypeId": "Host",
+      "relationshipTypeId": "connects",
+      "targetTypeId": "Interface",
+      "description": "A host connects through an interface."
+    },
+    {
+      "sourceTypeId": "Interface",
+      "relationshipTypeId": "connects",
+      "targetTypeId": "Subnet",
+      "description": "An interface connects to a subnet."
+    },
+    {
+      "sourceTypeId": "Interface",
+      "relationshipTypeId": "routesTo",
+      "targetTypeId": "Subnet",
+      "description": "An interface routes to a subnet."
+    },
+    {
+      "sourceTypeId": "Router",
+      "relationshipTypeId": "routesTo",
+      "targetTypeId": "Subnet",
+      "description": "A router advertises a route to a subnet."
+    },
+    {
+      "sourceTypeId": "Router",
+      "relationshipTypeId": "hasInterface",
+      "targetTypeId": "Interface",
+      "description": "A router has an interface."
+    }
+  ]
+}

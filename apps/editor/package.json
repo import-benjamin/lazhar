@@ -1,0 +1,35 @@
+{
+  "name": "@repo/editor",
+  "version": "0.0.0rc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-plugins": "rm -rf public/plugins && mkdir -p public/plugins && cp -r ../../plugins/* public/plugins/ && bun run scripts/gen-metamodel-index.ts",
+    "predev": "bun run sync-plugins",
+    "dev": "vite",
+    "prebuild": "bun run sync-plugins",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-code-pro": "^5.3.2",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@repo/core": "workspace:*",
+    "@repo/spec": "workspace:*",
+    "@repo/sync": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@repo/store": "workspace:*",
+    "@repo/workflow": "workspace:*",
+    "@solidjs/web": "^2.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "lucide": "^1.94.0",
+    "pixi.js": "^8.23.0",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "typescript": "^7",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "lazhar.canvas-image-export",
+  "name": "Canvas image export",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Exports the canvas as WebP/PNG with a dialog (format, resolution, crop, background). Depends on a canvas plugin.",
+  "contributes": {
+    "exporters": [{
+      "id": "canvas-image",
+      "name": "Canvas image (WebP/PNG)",
+      "description": "Rasterize the active canvas; dialog offers format, scale, crop-to-content, transparent/theme background",
+      "produces": ["image/webp", "image/png"],
+      "requires": ["canvas:pixi"],
+      "kind": "canvas-image"
+    }]
+  }
+}

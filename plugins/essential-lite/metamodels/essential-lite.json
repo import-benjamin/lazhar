@@ -1,0 +1,140 @@
+{
+  "id": "lazhar.essential-lite/essential-lite",
+  "name": "Essential-lite",
+  "version": "0.1.0",
+  "source": "Working subset inspired by the Essential Meta Model (EAS)",
+  "sourceUrl": "https://enterprise-architecture.org/university/essential-meta-model-overview",
+  "categories": [
+    { "id": "strategic", "name": "Strategic", "description": "Direction: strategies, goals, capabilities" },
+    { "id": "business", "name": "Business", "description": "Actors, roles, processes, services, products" },
+    { "id": "application", "name": "Application", "description": "Providers, services, modules, interfaces" },
+    { "id": "information", "name": "Information", "description": "Data entities and information concepts" },
+    { "id": "technology", "name": "Technology", "description": "Technology components and products" },
+    { "id": "motivation", "name": "Motivation", "description": "Drivers, objectives, principles, requirements" }
+  ],
+  "elementTypes": [
+    {
+      "id": "CoreElement", "name": "Core Element", "categoryId": "strategic", "abstract": true,
+      "description": "Base type for all enterprise architecture elements, with a shared documentation note.",
+      "properties": [
+        { "id": "doc", "name": "doc", "type": { "kind": "string" } }
+      ]
+    },
+    { "id": "StrategicElement", "name": "Strategic Element", "categoryId": "strategic", "abstract": true, "description": "Base type for elements that express direction and intended outcomes." },
+    { "id": "BusinessElement", "name": "Business Element", "categoryId": "business", "abstract": true, "description": "Base type for actors, processes, services, and products in the business layer." },
+    { "id": "ApplicationElement", "name": "Application Element", "categoryId": "application", "abstract": true, "description": "Base type for application capabilities and their interfaces." },
+    { "id": "InformationElement", "name": "Information Element", "categoryId": "information", "abstract": true, "description": "Base type for data and information concepts." },
+    { "id": "TechnologyElement", "name": "Technology Element", "categoryId": "technology", "abstract": true, "description": "Base type for technology components and products." },
+    { "id": "MotivationElement", "name": "Motivation Element", "categoryId": "motivation", "abstract": true, "description": "Base type for drivers, goals, principles, and requirements." },
+
+    { "id": "Strategy", "name": "Strategy", "categoryId": "strategic", "description": "Describes the approach for achieving strategic intent." },
+    { "id": "Goal", "name": "Goal", "categoryId": "strategic", "description": "States an outcome the enterprise wants to achieve." },
+    {
+      "id": "BusinessCapability", "name": "Business Capability", "categoryId": "strategic",
+      "description": "Describes a business ability and its maturity level.",
+      "properties": [
+        { "id": "maturity", "name": "maturity", "type": { "kind": "enum", "values": ["emerging", "established", "leading"] }, "default": "established" }
+      ]
+    },
+
+    { "id": "Actor", "name": "Actor", "categoryId": "business", "description": "Represents a person or organization that performs business activities." },
+    { "id": "Role", "name": "Role", "categoryId": "business", "description": "Defines a responsibility or function performed by an actor." },
+    { "id": "BusinessProcess", "name": "Business Process", "categoryId": "business", "description": "Describes a sequence of activities that delivers a business outcome." },
+    { "id": "BusinessService", "name": "Business Service", "categoryId": "business", "description": "Represents a business capability offered to actors or other services." },
+    { "id": "Product", "name": "Product", "categoryId": "business", "description": "Represents a business output delivered to a customer or stakeholder." },
+
+    { "id": "ApplicationProvider", "name": "Application Provider", "categoryId": "application", "description": "Represents an application that provides services or capabilities." },
+    { "id": "ApplicationService", "name": "Application Service", "categoryId": "application", "description": "Represents a service exposed by an application." },
+    { "id": "ApplicationModule", "name": "Application Module", "categoryId": "application", "description": "Groups related application functionality into a reusable module." },
+    { "id": "ApplicationInterface", "name": "Application Interface", "categoryId": "application", "description": "Defines how an application service or module is accessed." },
+
+    { "id": "DataEntity", "name": "Data Entity", "categoryId": "information", "description": "Represents a structured collection of information." },
+    { "id": "InformationConcept", "name": "Information Concept", "categoryId": "information", "description": "Represents an abstract information concept independently of a specific data store." },
+
+    { "id": "TechnologyComponent", "name": "Technology Component", "categoryId": "technology", "description": "Represents a hardware or software technology component." },
+    { "id": "TechnologyProduct", "name": "Technology Product", "categoryId": "technology", "description": "Represents a technology product used to deliver application capabilities." },
+
+    { "id": "Driver", "name": "Driver", "categoryId": "motivation", "description": "Represents a factor that influences enterprise direction or decisions." },
+    { "id": "Objective", "name": "Objective", "categoryId": "motivation", "description": "States a specific motivation or intended outcome." },
+    {
+      "id": "Principle", "name": "Principle", "categoryId": "motivation",
+      "description": "Records a rule or guideline that guides decisions and behavior.",
+      "properties": [
+        { "id": "statement", "name": "statement", "type": { "kind": "string", "minLength": 5 }, "required": true }
+      ]
+    },
+    {
+      "id": "Requirement", "name": "Requirement", "categoryId": "motivation",
+      "description": "Captures a need or constraint that must be satisfied.",
+      "properties": [
+        { "id": "text", "name": "text", "type": { "kind": "string", "minLength": 5 }, "required": true }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    { "id": "association", "name": "Association", "category": "other" },
+    { "id": "composition", "name": "Composition", "category": "structural" },
+    { "id": "aggregation", "name": "Aggregation", "category": "structural" },
+    { "id": "performs", "name": "Performs", "category": "dynamic" },
+    { "id": "uses", "name": "Uses", "category": "dependency" },
+    { "id": "supports", "name": "Supports", "category": "dependency" },
+    { "id": "realizes", "name": "Realizes", "category": "dependency" },
+    { "id": "relates-to", "name": "Relates to", "category": "other", "symmetric": true }
+  ],
+  "specializations": [
+    { "childTypeId": "StrategicElement", "parentTypeId": "CoreElement" },
+    { "childTypeId": "BusinessElement", "parentTypeId": "CoreElement" },
+    { "childTypeId": "ApplicationElement", "parentTypeId": "CoreElement" },
+    { "childTypeId": "InformationElement", "parentTypeId": "CoreElement" },
+    { "childTypeId": "TechnologyElement", "parentTypeId": "CoreElement" },
+    { "childTypeId": "MotivationElement", "parentTypeId": "CoreElement" },
+
+    { "childTypeId": "Strategy", "parentTypeId": "StrategicElement" },
+    { "childTypeId": "Goal", "parentTypeId": "StrategicElement" },
+    { "childTypeId": "BusinessCapability", "parentTypeId": "StrategicElement" },
+
+    { "childTypeId": "Actor", "parentTypeId": "BusinessElement" },
+    { "childTypeId": "Role", "parentTypeId": "BusinessElement" },
+    { "childTypeId": "BusinessProcess", "parentTypeId": "BusinessElement" },
+    { "childTypeId": "BusinessService", "parentTypeId": "BusinessElement" },
+    { "childTypeId": "Product", "parentTypeId": "BusinessElement" },
+
+    { "childTypeId": "ApplicationProvider", "parentTypeId": "ApplicationElement" },
+    { "childTypeId": "ApplicationService", "parentTypeId": "ApplicationElement" },
+    { "childTypeId": "ApplicationModule", "parentTypeId": "ApplicationElement" },
+    { "childTypeId": "ApplicationInterface", "parentTypeId": "ApplicationElement" },
+
+    { "childTypeId": "DataEntity", "parentTypeId": "InformationElement" },
+    { "childTypeId": "InformationConcept", "parentTypeId": "InformationElement" },
+
+    { "childTypeId": "TechnologyComponent", "parentTypeId": "TechnologyElement" },
+    { "childTypeId": "TechnologyProduct", "parentTypeId": "TechnologyElement" },
+
+    { "childTypeId": "Driver", "parentTypeId": "MotivationElement" },
+    { "childTypeId": "Objective", "parentTypeId": "MotivationElement" },
+    { "childTypeId": "Principle", "parentTypeId": "MotivationElement" },
+    { "childTypeId": "Requirement", "parentTypeId": "MotivationElement" }
+  ],
+  "tripleRules": [
+    { "sourceTypeId": "CoreElement", "relationshipTypeId": "association", "targetTypeId": "CoreElement" },
+    { "sourceTypeId": "CoreElement", "relationshipTypeId": "relates-to", "targetTypeId": "CoreElement" },
+
+    { "sourceTypeId": "StrategicElement", "relationshipTypeId": "composition", "targetTypeId": "StrategicElement" },
+    { "sourceTypeId": "StrategicElement", "relationshipTypeId": "aggregation", "targetTypeId": "StrategicElement" },
+    { "sourceTypeId": "BusinessElement", "relationshipTypeId": "composition", "targetTypeId": "BusinessElement" },
+    { "sourceTypeId": "BusinessElement", "relationshipTypeId": "aggregation", "targetTypeId": "BusinessElement" },
+    { "sourceTypeId": "ApplicationElement", "relationshipTypeId": "composition", "targetTypeId": "ApplicationElement" },
+    { "sourceTypeId": "ApplicationElement", "relationshipTypeId": "aggregation", "targetTypeId": "ApplicationElement" },
+    { "sourceTypeId": "InformationElement", "relationshipTypeId": "composition", "targetTypeId": "InformationElement" },
+    { "sourceTypeId": "TechnologyElement", "relationshipTypeId": "composition", "targetTypeId": "TechnologyElement" },
+    { "sourceTypeId": "MotivationElement", "relationshipTypeId": "composition", "targetTypeId": "MotivationElement" },
+
+    { "sourceTypeId": "BusinessElement", "relationshipTypeId": "performs", "targetTypeId": "BusinessElement" },
+    { "sourceTypeId": "BusinessElement", "relationshipTypeId": "uses", "targetTypeId": "ApplicationElement" },
+    { "sourceTypeId": "ApplicationElement", "relationshipTypeId": "uses", "targetTypeId": "TechnologyElement" },
+    { "sourceTypeId": "ApplicationElement", "relationshipTypeId": "supports", "targetTypeId": "BusinessElement" },
+    { "sourceTypeId": "ApplicationElement", "relationshipTypeId": "realizes", "targetTypeId": "BusinessElement" },
+    { "sourceTypeId": "TechnologyElement", "relationshipTypeId": "realizes", "targetTypeId": "ApplicationElement" },
+    { "sourceTypeId": "MotivationElement", "relationshipTypeId": "supports", "targetTypeId": "StrategicElement" }
+  ]
+}

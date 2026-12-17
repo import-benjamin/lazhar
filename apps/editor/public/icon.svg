@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lazhar — the dot-connected monoid:
+       a closed set (outer ring) with three elements joined by hairlines
+       (the binary operation) and the identity set slightly apart. -->
+  <rect width="64" height="64" rx="12" fill="#0a0a0b"/>
+  <!-- the closed set -->
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#52525b" stroke-width="1.5"/>
+  <!-- operation edges: a → b → c → a -->
+  <path d="M32 18.5 L44 38.5 L20 38.5 Z" fill="none" stroke="#a1a1aa" stroke-width="1.25" stroke-linejoin="round" opacity="0.9"/>
+  <!-- elements -->
+  <circle cx="32" cy="18.5" r="3.2" fill="#e4e4e7"/>
+  <circle cx="44" cy="38.5" r="3.2" fill="#e4e4e7"/>
+  <circle cx="20" cy="38.5" r="3.2" fill="#e4e4e7"/>
+  <!-- the identity, resting on the boundary of the set -->
+  <circle cx="47.5" cy="24" r="2.6" fill="#0a0a0b" stroke="#e4e4e7" stroke-width="1.4"/>
+</svg>

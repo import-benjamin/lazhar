@@ -1,0 +1,10 @@
+{
+  "id": "lazhar.storage-http",
+  "name": "HTTP/S3 storage backend",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "REST storage plugin for S3-style endpoints: GET/PUT/DELETE {baseUrl}/projects/{id}. Edit baseUrl for your endpoint, or append ?storage-base=https://… to the app URL.",
+  "contributes": {
+    "storage": [{ "id": "http-s3", "name": "HTTP endpoint (S3-style)", "description": "Remote project storage over REST", "kind": "http", "baseUrl": "https://s3.example.com/lazhar" }]
+  }
+}

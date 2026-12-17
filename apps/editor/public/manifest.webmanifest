@@ -1,0 +1,12 @@
+{
+  "name": "Lazhar Editor",
+  "short_name": "Lazhar",
+  "description": "Agnostic modeling editor: load any metamodel, build models, run workflows.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

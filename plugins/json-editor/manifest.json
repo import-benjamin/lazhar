@@ -1,0 +1,17 @@
+{
+  "id": "lazhar.json-editor",
+  "name": "JSON editor",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Syntax-highlighted JSON editor view of the active model. Native kind: host provides the implementation. Future edition plugins (tree, table, form editors) can contribute their own `editors` entries with kind \"custom\" and a module file.",
+  "contributes": {
+    "editors": [
+      {
+        "id": "json",
+        "name": "JSON editor",
+        "description": "Editable, syntax-highlighted JSON view of the current model document; Apply commits the parsed document as a batch of ops",
+        "kind": "json"
+      }
+    ]
+  }
+}

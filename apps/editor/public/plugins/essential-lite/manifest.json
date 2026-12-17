@@ -1,0 +1,12 @@
+{
+  "id": "lazhar.essential-lite",
+  "name": "Essential-lite",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "A working subset inspired by the open-source Essential Meta Model (enterprise-architecture.org): strategy, business, application, information, technology and motivation layers. Not an EAS compliance claim.",
+  "contributes": {
+    "metamodels": [
+      { "id": "essential-lite", "file": "./metamodels/essential-lite.json" }
+    ]
+  }
+}

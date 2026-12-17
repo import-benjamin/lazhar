@@ -1,0 +1,113 @@
+{
+  "id": "lazhar.sysml-lite/sysml-lite",
+  "name": "SysML-lite",
+  "version": "0.1.0",
+  "source": "SysML-inspired working subset",
+  "categories": [
+    { "id": "structure", "name": "Structure", "description": "Blocks, parts, ports and interfaces" },
+    { "id": "requirements", "name": "Requirements", "description": "Stated needs and their verification" },
+    { "id": "behavior", "name": "Behavior", "description": "Activities and actions" }
+  ],
+  "elementTypes": [
+    {
+      "id": "SysMLElement", "name": "SysML Element", "categoryId": "structure", "abstract": true,
+      "description": "Base type for all SysML-lite elements, providing a shared documentation note.",
+      "properties": [
+        { "id": "doc", "name": "doc", "type": { "kind": "string" } }
+      ]
+    },
+    {
+      "id": "StructuralElement", "name": "Structural Element", "categoryId": "structure", "abstract": true,
+      "description": "Base type for elements that define or participate in system structure."
+    },
+    {
+      "id": "Block", "name": "Block", "categoryId": "structure",
+      "description": "Defines a reusable type of system, subsystem, component, or assembly.",
+      "properties": [
+        { "id": "kind", "name": "kind", "type": { "kind": "enum", "values": ["system", "subsystem", "component", "assembly"] }, "default": "component" }
+      ]
+    },
+    {
+      "id": "Part", "name": "Part", "categoryId": "structure",
+      "description": "Represents one use of a block within a larger system composition.",
+      "properties": [
+        { "id": "quantity", "name": "quantity", "type": { "kind": "number", "integer": true, "min": 1 } }
+      ]
+    },
+    {
+      "id": "Port", "name": "Port", "categoryId": "structure",
+      "description": "Declares a connection point on a block for exchanging items or signals.",
+      "properties": [
+        { "id": "direction", "name": "direction", "type": { "kind": "enum", "values": ["in", "out", "inout"] }, "default": "inout" }
+      ]
+    },
+    {
+      "id": "Interface", "name": "Interface", "categoryId": "structure",
+      "description": "Defines the contract that ports use to exchange items or signals.",
+      "properties": [
+        { "id": "protocol", "name": "protocol", "type": { "kind": "string" } }
+      ]
+    },
+    {
+      "id": "Requirement", "name": "Requirement", "categoryId": "requirements",
+      "description": "Captures a stakeholder need and how it will be verified.",
+      "properties": [
+        { "id": "text", "name": "text", "type": { "kind": "string", "minLength": 5 }, "required": true },
+        { "id": "verificationMethod", "name": "verificationMethod", "type": { "kind": "enum", "values": ["analysis", "inspection", "demonstration", "test"] }, "default": "test" },
+        { "id": "risk", "name": "risk", "type": { "kind": "enum", "values": ["low", "medium", "high"] }, "default": "medium" }
+      ]
+    },
+    {
+      "id": "TestCase", "name": "Test Case", "categoryId": "requirements",
+      "description": "Defines a procedure for verifying a requirement.",
+      "properties": [
+        { "id": "procedure", "name": "procedure", "type": { "kind": "string" } }
+      ]
+    },
+    {
+      "id": "Activity", "name": "Activity", "categoryId": "behavior",
+      "description": "Groups actions into a behavior that can be allocated to structural parts."
+    },
+    {
+      "id": "Action", "name": "Action", "categoryId": "behavior",
+      "description": "Represents a single step of behavior within an activity."
+    }
+  ],
+  "relationshipTypes": [
+    { "id": "containment", "name": "Containment", "category": "structural", "description": "Whole-part ownership" },
+    { "id": "association", "name": "Association", "category": "structural" },
+    { "id": "binds", "name": "Binds", "category": "structural", "description": "Interface binds ports" },
+    { "id": "satisfies", "name": "Satisfies", "category": "dependency", "description": "A structural element satisfies a requirement" },
+    { "id": "verify", "name": "Verify", "category": "dependency" },
+    { "id": "refine", "name": "Refine", "category": "dependency" },
+    { "id": "trace", "name": "Trace", "category": "dependency" },
+    { "id": "allocate", "name": "Allocate", "category": "dependency", "description": "Behavior allocated to structure" },
+    { "id": "flowsTo", "name": "Flows To", "category": "dynamic", "description": "Item flow between ports" },
+    { "id": "precedes", "name": "Precedes", "category": "dynamic", "description": "Ordering between actions" }
+  ],
+  "specializations": [
+    { "childTypeId": "StructuralElement", "parentTypeId": "SysMLElement" },
+    { "childTypeId": "Block", "parentTypeId": "StructuralElement" },
+    { "childTypeId": "Part", "parentTypeId": "StructuralElement" },
+    { "childTypeId": "Port", "parentTypeId": "StructuralElement" },
+    { "childTypeId": "Interface", "parentTypeId": "StructuralElement" },
+    { "childTypeId": "Requirement", "parentTypeId": "SysMLElement" },
+    { "childTypeId": "TestCase", "parentTypeId": "SysMLElement" },
+    { "childTypeId": "Activity", "parentTypeId": "SysMLElement" },
+    { "childTypeId": "Action", "parentTypeId": "Activity" }
+  ],
+  "tripleRules": [
+    { "sourceTypeId": "StructuralElement", "relationshipTypeId": "containment", "targetTypeId": "StructuralElement",
+      "description": "Any structural element may own any other (refined by lint/ownership later)" },
+    { "sourceTypeId": "StructuralElement", "relationshipTypeId": "association", "targetTypeId": "StructuralElement" },
+    { "sourceTypeId": "Interface", "relationshipTypeId": "binds", "targetTypeId": "Port" },
+    { "sourceTypeId": "Port", "relationshipTypeId": "flowsTo", "targetTypeId": "Port" },
+    { "sourceTypeId": "Requirement", "relationshipTypeId": "satisfies", "targetTypeId": "StructuralElement" },
+    { "sourceTypeId": "TestCase", "relationshipTypeId": "verify", "targetTypeId": "Requirement" },
+    { "sourceTypeId": "Requirement", "relationshipTypeId": "refine", "targetTypeId": "Requirement" },
+    { "sourceTypeId": "Requirement", "relationshipTypeId": "trace", "targetTypeId": "SysMLElement" },
+    { "sourceTypeId": "Activity", "relationshipTypeId": "allocate", "targetTypeId": "Part" },
+    { "sourceTypeId": "Action", "relationshipTypeId": "allocate", "targetTypeId": "Part" },
+    { "sourceTypeId": "Action", "relationshipTypeId": "precedes", "targetTypeId": "Action" }
+  ]
+}

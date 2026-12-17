@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignore": ["plugins/**"],
+  "workspaces": {
+    "packages/*": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts!"]
+    },
+    "packages/runtime": {
+      "entry": ["src/invoker/worker-entry.ts", "src/**/*.test.ts"],
+      "project": ["src/**/*.ts!"]
+    },
+    "packages/ui": {
+      "entry": ["src/**/*.stories.tsx", ".storybook/main.ts", ".storybook/preview.tsx"],
+      "project": ["src/**/*.{ts,tsx,css}", ".storybook/**/*.{ts,tsx}"]
+    },
+    "apps/*": {
+      "entry": ["src/main.ts", "src/**/*.test.ts"],
+      "project": ["src/**/*.{ts,css}"]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+dist
+out
+coverage
+apps/editor/public
+storybook-static
+bun.lock

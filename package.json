@@ -1,0 +1,34 @@
+{
+  "name": "lazhar",
+  "version": "0.0.0rc",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/plugin-api && tsc --noEmit -p packages/runtime && tsc --noEmit -p packages/workflow && tsc --noEmit -p packages/store && tsc --noEmit -p packages/sync && tsc --noEmit -p packages/spec && tsc --noEmit -p packages/ui && tsc --noEmit -p apps/editor && tsc --noEmit -p apps/mcp",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "knip": "knip",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run knip",
+    "typecheck:kernel": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/plugin-api && tsc --noEmit -p packages/runtime && tsc --noEmit -p packages/workflow",
+    "dev": "bun run --cwd apps/editor dev",
+    "mcp": "bun run --cwd apps/mcp start",
+    "mcp:ws": "bun run --cwd apps/mcp start -- --ws 9977",
+    "build": "bun run --cwd apps/editor build",
+    "preview": "bun run --cwd apps/editor preview",
+    "storybook": "bun run --cwd packages/ui storybook",
+    "build:storybook": "bun run --cwd packages/ui build-storybook"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "knip": "^6.56.2",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7"
+  }
+}

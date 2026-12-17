@@ -1,0 +1,31 @@
+{
+  "id": "network-iptables",
+  "name": "Network-lite to iptables",
+  "description": "Validate a network-lite model and extract iptables commands.",
+  "inputs": {
+    "model": { "type": "model" }
+  },
+  "steps": [
+    { "id": "mm", "use": "core/steps/metamodel-of", "in": { "model": { "input": "model" } } },
+    {
+      "id": "validate",
+      "use": "core/steps/validate",
+      "in": { "model": { "input": "model" }, "metamodel": { "ref": "mm.metamodel" } }
+    },
+    {
+      "id": "gate",
+      "use": "core/steps/assert-no-errors",
+      "in": { "model": { "input": "model" }, "diagnostics": { "ref": "validate.diagnostics" } }
+    },
+    {
+      "id": "extract",
+      "use": "lazhar.network-iptables/steps/extract-iptables",
+      "in": { "model": { "ref": "gate.model" }, "metamodel": { "ref": "mm.metamodel" } }
+    }
+  ],
+  "outputs": {
+    "rules": { "ref": "extract.rules" },
+    "script": { "ref": "extract.script" },
+    "diagnostics": { "ref": "extract.diagnostics" }
+  }
+}

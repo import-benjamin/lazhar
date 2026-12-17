@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Lazhar — agnostic modeling editor</title>
+  </head>
+  <body>
+    <div id="app" class="h-screen flex">
+      <div id="editor-sidebar" class="editor-sidebar-root"></div>
+      <div id="workspace" class="flex flex-1 flex-col min-w-0 min-h-0">
+        <div id="appbar" class="shrink-0"></div>
+
+        <!-- Left panel | canvas toolbar + canvas | inspector -->
+        <div
+          id="main-grid"
+          class="flex-1 grid min-h-0"
+          style="
+            grid-template-columns: var(--rail-w, 240px) minmax(0, 1fr) var(--inspector-w, 296px);
+            grid-template-rows: auto minmax(0, 1fr);
+          "
+        >
+          <div id="canvas-toolbar" class="shrink-0"></div>
+          <aside id="rail" class="border-r border-hairline flex flex-col min-h-0"></aside>
+          <div id="split-rail" class="col-splitter" title="Drag to resize · double-click to collapse"></div>
+
+          <main id="center" class="flex flex-col min-h-0"></main>
+          <div id="split-inspector" class="col-splitter" title="Drag to resize · double-click to collapse"></div>
+
+          <aside id="inspector" class="flex flex-col min-h-0 overflow-y-auto border-l border-hairline"></aside>
+        </div>
+
+        <div id="split-bottom" class="row-splitter" title="Drag to resize · double-click to collapse"></div>
+
+        <!-- Bottom: on-demand diagnostics above an always-visible status bar -->
+        <footer id="bottom" class="shrink-0 border-t border-hairline flex flex-col min-h-0">
+          <div id="diagnostics" class="flex-1 min-h-0 overflow-y-auto border-b border-hairline"></div>
+          <div id="statusbar" class="h-7 shrink-0 flex items-center gap-3 px-3">
+            <button
+              id="diag-toggle"
+              class="flex items-center gap-1.5 text-zinc-500 hover:text-zinc-300"
+              title="Show / hide diagnostics"
+            >
+              <i data-lucide="circle-alert" class="w-3.5 h-3.5"></i>
+              <span id="diag-count"></span>
+              <span class="text-[11.5px]">Diagnostics</span>
+            </button>
+            <div class="flex-1"></div>
+            <div id="status" class="text-[11px] text-zinc-600 font-mono"></div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div id="toast-root"></div>
+    <div id="nc-root"></div>
+    <aside id="sidesheet" class="hidden" aria-hidden="true"></aside>
+    <div id="modal-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

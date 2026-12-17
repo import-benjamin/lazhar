@@ -1,0 +1,11 @@
+export * from "./diagnostics";
+export * from "./metamodel/document";
+export * from "./metamodel/compiled";
+export * from "./metamodel/expand";
+export { lintMetamodel } from "./metamodel/lint";
+export { compileMetamodel } from "./metamodel/compile";
+export { testMetamodelDoc } from "./metamodel/fixture";
+export * from "./constraints";
+export * from "./snapshot";
+export * from "./store";
+export * from "./queries";

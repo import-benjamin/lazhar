@@ -1,0 +1,14 @@
+{
+  "name": "@repo/sync",
+  "version": "0.0.0rc",
+  "module": "src/index.ts",
+  "type": "module",
+  "dependencies": {
+    "@repo/store": "workspace:*",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "types": "src/index.ts"
+}

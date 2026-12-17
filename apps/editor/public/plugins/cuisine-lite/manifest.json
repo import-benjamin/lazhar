@@ -1,0 +1,12 @@
+{
+  "id": "lazhar.cuisine-lite",
+  "name": "Cuisine-lite",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Plan recipes visually: meals composed of courses, recipes over ingredients, techniques and equipment, with cuisines and dietary tags for context. Structure inspired by the Essential Meta Model.",
+  "contributes": {
+    "metamodels": [
+      { "id": "cuisine-lite", "file": "./metamodels/cuisine-lite.json" }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "lazhar.cuisine-lite/cuisine-lite",
+  "name": "Cuisine-lite",
+  "version": "0.1.0",
+  "source": "Recipe-planning ontology inspired by the Essential Meta Model structure",
+  "sourceUrl": "https://enterprise-architecture.org/university/essential-meta-model-overview",
+  "categories": [
+    { "id": "recipe", "name": "Menu", "description": "Meals, courses and recipes — what you will serve" },
+    { "id": "ingredient", "name": "Ingredients", "description": "What the recipes are made of" },
+    { "id": "technique", "name": "Method", "description": "Techniques and equipment — how it gets made" },
+    { "id": "context", "name": "Context", "description": "Cuisines and dietary tags — why it fits" }
+  ],
+  "elementTypes": [
+    {
+      "id": "CulinaryElement", "name": "Culinary Element", "categoryId": "recipe", "abstract": true,
+      "description": "Base type for all recipe-planning elements, with shared notes.",
+      "properties": [
+        { "id": "notes", "name": "notes", "type": { "kind": "string" } }
+      ]
+    },
+    { "id": "RecipeElement", "name": "Recipe Element", "categoryId": "recipe", "abstract": true, "description": "Base type for recipes, courses, and meals." },
+    { "id": "IngredientElement", "name": "Ingredient Element", "categoryId": "ingredient", "abstract": true, "description": "Base type for ingredients used in recipes." },
+    { "id": "MethodElement", "name": "Method Element", "categoryId": "technique", "abstract": true, "description": "Base type for techniques and equipment used to prepare food." },
+    { "id": "ContextElement", "name": "Context Element", "categoryId": "context", "abstract": true, "description": "Base type for cuisines and dietary context." },
+
+    {
+      "id": "Recipe", "name": "Recipe", "categoryId": "recipe",
+      "description": "Describes how to prepare a dish, including servings, time, and difficulty.",
+      "properties": [
+        { "id": "servings", "name": "servings", "type": { "kind": "number", "min": 1, "integer": true }, "default": 2 },
+        { "id": "minutes", "name": "minutes", "type": { "kind": "number", "min": 1, "integer": true } },
+        { "id": "difficulty", "name": "difficulty", "type": { "kind": "enum", "values": ["easy", "medium", "involved"] }, "default": "easy" }
+      ]
+    },
+    {
+      "id": "Course", "name": "Course", "categoryId": "recipe",
+      "description": "Represents one part of a meal, such as a starter, main, side, dessert, or drink.",
+      "properties": [
+        { "id": "kind", "name": "kind", "type": { "kind": "enum", "values": ["starter", "main", "side", "dessert", "drink"] }, "required": true }
+      ]
+    },
+    {
+      "id": "Meal", "name": "Meal", "categoryId": "recipe",
+      "description": "Represents a complete eating occasion and its guest count.",
+      "properties": [
+        { "id": "occasion", "name": "occasion", "type": { "kind": "string" } },
+        { "id": "guests", "name": "guests", "type": { "kind": "number", "min": 1, "integer": true }, "default": 4 }
+      ]
+    },
+
+    {
+      "id": "Ingredient", "name": "Ingredient", "categoryId": "ingredient",
+      "description": "Represents a food item used in a recipe, including allergen and staple flags.",
+      "properties": [
+        { "id": "allergen", "name": "allergen", "type": { "kind": "boolean" }, "default": false },
+        { "id": "staple", "name": "staple", "type": { "kind": "boolean" }, "default": false }
+      ]
+    },
+
+    {
+      "id": "Technique", "name": "Technique", "categoryId": "technique",
+      "description": "Describes a cooking method and the time it takes.",
+      "properties": [
+        { "id": "minutes", "name": "minutes", "type": { "kind": "number", "min": 0 } }
+      ]
+    },
+    { "id": "Equipment", "name": "Equipment", "categoryId": "technique", "description": "Represents the tool or appliance needed to perform a technique." },
+
+    { "id": "Cuisine", "name": "Cuisine", "categoryId": "context", "description": "Represents a culinary tradition or regional context." },
+    {
+      "id": "DietaryTag", "name": "Dietary Tag", "categoryId": "context",
+      "description": "Marks a recipe as suitable for a dietary requirement.",
+      "properties": [
+        { "id": "kind", "name": "kind", "type": { "kind": "enum", "values": ["vegetarian", "vegan", "gluten-free", "dairy-free", "nut-free", "halal", "kosher"] }, "required": true }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    { "id": "relates-to", "name": "Relates to", "category": "other", "symmetric": true },
+    { "id": "composed-of", "name": "Composed of", "category": "structural" },
+    { "id": "uses-ingredient", "name": "Uses ingredient", "category": "dependency" },
+    { "id": "requires", "name": "Requires", "category": "dependency" },
+    { "id": "belongs-to", "name": "Belongs to", "category": "dependency" },
+    { "id": "suits", "name": "Suits", "category": "dependency" },
+    { "id": "pairs-with", "name": "Pairs with", "category": "other", "symmetric": true }
+  ],
+  "specializations": [
+    { "childTypeId": "RecipeElement", "parentTypeId": "CulinaryElement" },
+    { "childTypeId": "IngredientElement", "parentTypeId": "CulinaryElement" },
+    { "childTypeId": "MethodElement", "parentTypeId": "CulinaryElement" },
+    { "childTypeId": "ContextElement", "parentTypeId": "CulinaryElement" },
+
+    { "childTypeId": "Recipe", "parentTypeId": "RecipeElement" },
+    { "childTypeId": "Course", "parentTypeId": "RecipeElement" },
+    { "childTypeId": "Meal", "parentTypeId": "RecipeElement" },
+
+    { "childTypeId": "Ingredient", "parentTypeId": "IngredientElement" },
+
+    { "childTypeId": "Technique", "parentTypeId": "MethodElement" },
+    { "childTypeId": "Equipment", "parentTypeId": "MethodElement" },
+
+    { "childTypeId": "Cuisine", "parentTypeId": "ContextElement" },
+    { "childTypeId": "DietaryTag", "parentTypeId": "ContextElement" }
+  ],
+  "tripleRules": [
+    { "sourceTypeId": "CulinaryElement", "relationshipTypeId": "relates-to", "targetTypeId": "CulinaryElement" },
+
+    { "sourceTypeId": "RecipeElement", "relationshipTypeId": "composed-of", "targetTypeId": "RecipeElement" },
+    { "sourceTypeId": "RecipeElement", "relationshipTypeId": "uses-ingredient", "targetTypeId": "IngredientElement" },
+    { "sourceTypeId": "RecipeElement", "relationshipTypeId": "requires", "targetTypeId": "MethodElement" },
+    { "sourceTypeId": "RecipeElement", "relationshipTypeId": "belongs-to", "targetTypeId": "ContextElement" },
+    { "sourceTypeId": "RecipeElement", "relationshipTypeId": "suits", "targetTypeId": "ContextElement" },
+    { "sourceTypeId": "RecipeElement", "relationshipTypeId": "pairs-with", "targetTypeId": "RecipeElement" },
+    { "sourceTypeId": "IngredientElement", "relationshipTypeId": "composed-of", "targetTypeId": "IngredientElement" }
+  ]
+}

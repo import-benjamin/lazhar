@@ -1,0 +1,17 @@
+[
+  "sysml-lite",
+  "essential-lite",
+  "cuisine-lite",
+  "layout",
+  "network-lite",
+  "network-iptables",
+  "storage-opfs",
+  "storage-local",
+  "storage-http",
+  "mcp-sync",
+  "pixi-canvas",
+  "canvas-image-export",
+  "json-io",
+  "package-json",
+  "json-editor"
+]

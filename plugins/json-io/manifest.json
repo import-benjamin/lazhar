@@ -1,0 +1,73 @@
+{
+  "id": "lazhar.json-io",
+  "name": "JSON input / output",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Generic JSON importer/exporter + workflow steps. MCP and automation can pipe model JSON, metamodel JSON, or arbitrary JSON through workflow ports. Importer accepts application/json model docs; exporter serializes model/views/metamodel to a .json file.",
+  "contributes": {
+    "importers": [
+      {
+        "id": "json-model",
+        "name": "JSON model document",
+        "description": "Import a model from a JSON file (application/json). Validates against the core ModelDoc schema.",
+        "accepts": ["application/json", ".json"]
+      }
+    ],
+    "exporters": [
+      {
+        "id": "json-model",
+        "name": "JSON model document",
+        "description": "Export the model as a .json file (model + views).",
+        "produces": ["application/json", ".json"],
+        "kind": "custom",
+        "file": "./exporter.mjs"
+      },
+      {
+        "id": "json-metamodel",
+        "name": "JSON metamodel snapshot",
+        "description": "Export the active metamodel as a .json file.",
+        "produces": ["application/json", ".json"],
+        "kind": "custom",
+        "file": "./exporter.mjs"
+      }
+    ],
+    "steps": [
+      {
+        "id": "json-parse",
+        "name": "Parse JSON string",
+        "description": "Parse a string port into a json port. Used to feed MCP/automation payloads into workflows.",
+        "inputs": { "raw": { "type": "string", "description": "JSON-encoded string" } },
+        "outputs": { "value": { "type": "json", "description": "Parsed JSON value" } },
+        "pure": true,
+        "version": "1"
+      },
+      {
+        "id": "json-stringify",
+        "name": "Stringify JSON",
+        "description": "Serialize a json port into a pretty-printed string. Used to emit model JSON to MCP/automation.",
+        "inputs": { "value": { "type": "json", "description": "Any JSON value" } },
+        "outputs": { "raw": { "type": "string", "description": "Pretty-printed JSON string" } },
+        "pure": true,
+        "version": "1"
+      },
+      {
+        "id": "model-to-json",
+        "name": "Model → JSON",
+        "description": "Convert a model port to a json port (raw document). For MCP/automation pipelines.",
+        "inputs": { "model": { "type": "model", "description": "Model document" } },
+        "outputs": { "json": { "type": "json", "description": "Model as JSON value" } },
+        "pure": true,
+        "version": "1"
+      },
+      {
+        "id": "json-to-model",
+        "name": "JSON → Model",
+        "description": "Convert a json port to a model port (validates shape). For MCP/automation pipelines.",
+        "inputs": { "json": { "type": "json", "description": "JSON value expected to be a model document" } },
+        "outputs": { "model": { "type": "model", "description": "Model document" } },
+        "pure": true,
+        "version": "1"
+      }
+    ]
+  }
+}

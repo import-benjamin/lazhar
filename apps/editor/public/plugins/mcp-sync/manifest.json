@@ -1,0 +1,10 @@
+{
+  "id": "lazhar.mcp-sync",
+  "name": "MCP sync (live bridge)",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Sync plugin connecting the editor to the MCP server's WebSocket bridge for live co-design (packages/sync protocol v1). Native kind: host implements the client.",
+  "contributes": {
+    "sync": [{ "id": "mcp-bridge", "name": "MCP WebSocket bridge", "description": "Live bidirectional model sync with apps/mcp (--ws)", "kind": "mcp-ws", "url": "ws://127.0.0.1:9977" }]
+  }
+}

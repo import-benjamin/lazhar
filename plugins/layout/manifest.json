@@ -1,0 +1,43 @@
+{
+  "id": "lazhar.layout",
+  "name": "Lazhar Layout",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Automatic diagram layout algorithms (layered/ELK-like) as a plugin. Depends on the canvas plugin API: the host invokes the layout step and applies positions via the active canvas. Also contributes a workflow step for MCP/automation.",
+  "main": "./layout.js",
+  "contributes": {
+    "layouts": [
+      {
+        "id": "layered",
+        "name": "Layered (ELK-like)",
+        "description": "Top-down layered layout with crossing minimization. Depends on canvas:pixi for rendering."
+      },
+      {
+        "id": "force-directed",
+        "name": "Force-directed",
+        "description": "Physics-based spring layout (Fruchterman-Reingold): node-size-aware repulsion, spring edges, gentle gravity. Starts from current positions, so it tidies existing diagrams in place."
+      }
+    ],
+    "steps": [
+      {
+        "id": "auto-layout",
+        "name": "Auto Layout",
+        "description": "Compute automatic positions for diagram elements via the layered algorithm. The host applies the result to the active canvas.",
+        "inputs": {
+          "model": { "type": "model" },
+          "metamodel": { "type": "metamodel" },
+          "canvas": {
+            "type": "json",
+            "optional": true,
+            "description": "Canvas handle (node sizes) — when provided, node dimensions are read from the live canvas"
+          }
+        },
+        "outputs": {
+          "positions": { "type": "json" }
+        },
+        "pure": true,
+        "version": "2"
+      }
+    ]
+  }
+}

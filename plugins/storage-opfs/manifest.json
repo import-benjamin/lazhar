@@ -1,0 +1,10 @@
+{
+  "id": "lazhar.storage-opfs",
+  "name": "OPFS storage backend",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Browser-private Origin Private File System storage plugin. Native kind: the host provides the implementation; this manifest declares the contribution.",
+  "contributes": {
+    "storage": [{ "id": "opfs", "name": "Browser OPFS", "description": "Projects autosaved in the browser's private file system", "kind": "opfs" }]
+  }
+}

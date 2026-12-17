@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "overrides": [
+    {
+      "files": ["apps/**/*.ts", "apps/**/*.tsx"],
+      "env": { "browser": true }
+    }
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/public/**",
+    "**/coverage/**",
+    "**/node_modules/**"
+  ]
+}

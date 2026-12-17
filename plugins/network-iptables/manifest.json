@@ -1,0 +1,79 @@
+{
+  "id": "lazhar.network-iptables",
+  "name": "Network iptables",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Ingest network-lite ModelDoc JSON and export iptables rules, flow-matrix entries, and router configuration.",
+  "main": "./network-iptables.js",
+  "dependencies": {
+    "lazhar.network-lite": "^0.1.0"
+  },
+  "contributes": {
+    "importers": [
+      {
+        "id": "network-lite-json",
+        "name": "Network-lite JSON",
+        "description": "Import a network-lite ModelDoc JSON file.",
+        "accepts": ["application/json", ".json"],
+        "metamodels": ["lazhar.network-lite/network-lite"]
+      }
+    ],
+    "exporters": [
+      {
+        "id": "iptables",
+        "name": "iptables rules",
+        "description": "Extract iptables commands from network-lite firewall rules and flows.",
+        "produces": ["text/plain"],
+        "metamodels": ["lazhar.network-lite/network-lite"]
+      },
+      {
+        "id": "router-config",
+        "name": "Router configuration",
+        "description": "Generate a Cisco IOS-like configuration from routers, interfaces, and routes.",
+        "produces": ["text/plain"],
+        "metamodels": ["lazhar.network-lite/network-lite"]
+      }
+    ],
+    "steps": [
+      {
+        "id": "extract-iptables",
+        "name": "Extract iptables rules",
+        "description": "Convert network-lite firewall rules into structured rules and shell commands.",
+        "inputs": {
+          "model": { "type": "model", "description": "A model using the network-lite metamodel." },
+          "metamodel": { "type": "metamodel", "description": "The network-lite metamodel snapshot." }
+        },
+        "outputs": {
+          "rules": { "type": "json", "description": "Structured iptables rules, including their commands." },
+          "script": { "type": "string", "description": "Deterministic iptables command lines." },
+          "diagnostics": { "type": "diagnostics", "description": "Extraction warnings and errors." }
+        },
+        "pure": true,
+        "version": "1"
+      },
+      {
+        "id": "extract-router-config",
+        "name": "Extract router configuration",
+        "description": "Generate router interface and OSPF configuration from a network-lite model.",
+        "inputs": {
+          "model": { "type": "model", "description": "A network-lite model containing routers and routes." },
+          "metamodel": { "type": "metamodel", "description": "The network-lite metamodel snapshot." }
+        },
+        "outputs": {
+          "configuration": { "type": "string", "description": "Cisco IOS-like router configuration." },
+          "diagnostics": { "type": "diagnostics", "description": "Configuration warnings and errors." }
+        },
+        "pure": true,
+        "version": "1"
+      }
+    ],
+    "workflows": [
+      { "id": "iptables", "name": "Network-lite to iptables", "file": "./workflows/iptables.json" },
+      {
+        "id": "router-config",
+        "name": "Network-lite to router configuration",
+        "file": "./workflows/router-config.json"
+      }
+    ]
+  }
+}

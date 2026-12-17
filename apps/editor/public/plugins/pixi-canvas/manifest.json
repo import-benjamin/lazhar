@@ -1,0 +1,10 @@
+{
+  "id": "lazhar.pixi-canvas",
+  "name": "PixiJS canvas",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "The WebGL canvas editor (apps/editor gcanvas), declared as a canvas plugin. Native kind: host provides the implementation.",
+  "contributes": {
+    "canvases": [{ "id": "pixi", "name": "PixiJS canvas", "description": "GPU canvas: drag, connect, multi-select, error highlights", "kind": "pixi" }]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "lazhar.storage-local",
+  "name": "localStorage storage backend",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "localStorage storage plugin — survives OPFS eviction, still browser-local.",
+  "contributes": {
+    "storage": [{ "id": "local", "name": "localStorage", "description": "Projects kept in localStorage", "kind": "local" }]
+  }
+}

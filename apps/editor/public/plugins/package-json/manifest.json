@@ -1,0 +1,56 @@
+{
+  "id": "lazhar.package-json",
+  "name": "package.json dependency explorer",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Input plugin that loads a package.json, lists its dependencies, fetches each dependency's package.json from a CDN (unpkg/jsdelivr) in the browser, and emits a JSON graph of the dependency tree. MCP/automation can use the workflow steps to populate models from npm dependency data.",
+  "capabilities": {
+    "net.fetch": { "hosts": ["unpkg.com", "cdn.jsdelivr.net", "registry.npmjs.org"] }
+  },
+  "contributes": {
+    "importers": [
+      {
+        "id": "package-json",
+        "name": "package.json file",
+        "description": "Import a package.json — resolves dependencies recursively via unpkg/jsdelivr and produces a dependency graph.",
+        "accepts": ["application/json", ".json", "package.json"]
+      }
+    ],
+    "steps": [
+      {
+        "id": "fetch-package",
+        "name": "Fetch package.json from CDN",
+        "description": "Given a package name (+ optional version), fetch its package.json from unpkg or jsdelivr. Emits the parsed json port.",
+        "inputs": {
+          "name": { "type": "string", "description": "npm package name, e.g. \"lucide\" or \"@scope/pkg\"" },
+          "version": { "type": "string", "optional": true, "description": "Version or dist-tag; defaults to latest" },
+          "cdn": { "type": "string", "optional": true, "description": "CDN base: \"unpkg\" (default) or \"jsdelivr\"" }
+        },
+        "outputs": { "pkg": { "type": "json", "description": "Parsed package.json" } },
+        "pure": false,
+        "version": "1"
+      },
+      {
+        "id": "resolve-deps",
+        "name": "Resolve dependency graph",
+        "description": "Given a package.json json port, fetch all direct dependencies' package.json files and emit a dependency graph json.",
+        "inputs": {
+          "rootPkg": { "type": "json", "description": "Root package.json" },
+          "maxDepth": { "type": "number", "optional": true, "description": "Max recursion depth (default 2)" }
+        },
+        "outputs": { "graph": { "type": "json", "description": "Dependency graph: { name, version, dependencies: [{ name, version, dependencies: [...] }] }" } },
+        "pure": false,
+        "version": "1"
+      },
+      {
+        "id": "package-to-json",
+        "name": "package.json → JSON string",
+        "description": "Serialize a package.json json port to a string for MCP/automation output.",
+        "inputs": { "pkg": { "type": "json" } },
+        "outputs": { "raw": { "type": "string" } },
+        "pure": true,
+        "version": "1"
+      }
+    ]
+  }
+}
