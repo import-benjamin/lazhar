@@ -85,6 +85,20 @@ export const ProjectSyncMessageSchema = z.object({
   project: ProjectDocSchema,
 });
 
+export const ProjectPushMessageSchema = z.object({
+  type: z.literal("project-push"),
+  origin: z.string().min(1),
+  project: ProjectDocSchema,
+});
+
+export const ProjectPushResultSchema = z.object({
+  type: z.literal("project-push-result"),
+  origin: z.string().min(1),
+  projectId: z.string().min(1),
+  ok: z.boolean(),
+  errors: z.array(z.string()),
+});
+
 /** Editor → bridge: ask for the catalog or one project. */
 export const RequestMessageSchema = z.object({
   type: z.literal("request"),
@@ -98,6 +112,8 @@ export const SyncMessageSchema = z.discriminatedUnion("type", [
   ModelSyncMessageSchema,
   CatalogMessageSchema,
   ProjectSyncMessageSchema,
+  ProjectPushMessageSchema,
+  ProjectPushResultSchema,
   RequestMessageSchema,
   PingMessageSchema,
   PongMessageSchema,
@@ -108,6 +124,8 @@ export type HelloMessage = z.infer<typeof HelloMessageSchema>;
 export type ModelSyncMessage = z.infer<typeof ModelSyncMessageSchema>;
 export type CatalogMessage = z.infer<typeof CatalogMessageSchema>;
 export type ProjectSyncMessage = z.infer<typeof ProjectSyncMessageSchema>;
+export type ProjectPushMessage = z.infer<typeof ProjectPushMessageSchema>;
+export type ProjectPushResultMessage = z.infer<typeof ProjectPushResultSchema>;
 export type RequestMessage = z.infer<typeof RequestMessageSchema>;
 export type SyncMessage = z.infer<typeof SyncMessageSchema>;
 

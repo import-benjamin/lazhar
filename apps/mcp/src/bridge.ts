@@ -1,4 +1,4 @@
-import { decodeMessage, encodeMessage, hello, modelSync, type ModelSyncMessage } from "@repo/sync";
+import { decodeMessage, encodeMessage, hello, modelSync, type ModelSyncMessage, type ProjectPushMessage } from "@repo/sync";
 import type { CatalogProject } from "@repo/sync";
 import type { Workspace } from "./workspace";
 
@@ -79,6 +79,10 @@ export class Bridge {
           if (msg.type === "request") {
             if (msg.kind === "catalog") void this.sendCatalog(ws);
             else if (msg.kind === "project" && msg.projectId) void this.sendProject(ws, msg.projectId);
+            return;
+          }
+          if (msg.type === "project-push") {
+            void this.ingestEditorProject(ws, msg);
             return;
           }
           if (msg.type === "model-sync") {
@@ -163,6 +167,18 @@ export class Bridge {
     for (const [ws] of this.clients) {
       if (ws !== except) ws.send(data);
     }
+  }
+
+  private async ingestEditorProject(ws: ClientInfo["ws"], msg: ProjectPushMessage): Promise<void> {
+    let result: { ok: boolean; errors: string[] };
+    try {
+      if (this.ws_.project) await this.ws_.saveProject();
+      result = await this.ws_.openProjectDocument(msg.project);
+    } catch (e) {
+      result = { ok: false, errors: [e instanceof Error ? e.message : String(e)] };
+    }
+    ws.send(encodeMessage({ type: "project-push-result", origin: this.clientId, projectId: msg.project.id, ...result }));
+    if (result.ok) this.broadcastModelSync();
   }
 
   /** Editor → bridge: write the synced model into the project file and relay. */

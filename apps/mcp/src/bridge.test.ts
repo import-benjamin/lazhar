@@ -146,4 +146,73 @@ describe("live bridge", () => {
     }
     sock.close();
   });
+
+  test("editor can hand an external project to MCP for live co-design", async () => {
+    const msgs: SyncMessage[] = [];
+    const sock = new WebSocket(`ws://127.0.0.1:${port}`);
+    collector(sock, msgs);
+    await new Promise<void>((res, rej) => {
+      sock.addEventListener("open", () => res(), { once: true });
+      sock.addEventListener("error", () => rej(new Error("ws error")), { once: true });
+    });
+    sock.send(encodeMessage(hello("editor-push", "editor")));
+    const previousPath = ws.projectPath!;
+    const incoming = structuredClone(ws.project!);
+    incoming.id = "s3-project";
+    incoming.name = "S3 project";
+    incoming.models[0]!.model.elements.push({
+      id: "e2",
+      typeId: "Subnet",
+      name: "from-s3",
+      properties: { cidr: "10.0.0.0/24" },
+    });
+
+    sock.send(encodeMessage({ type: "project-push", origin: "editor-push", project: incoming }));
+    const result = await waitFor(
+      () => msgs.find((m) => m.type === "project-push-result" && m.projectId === "s3-project"),
+      3000,
+      "project push result"
+    );
+    expect(result).toMatchObject({ type: "project-push-result", ok: true, errors: [] });
+    expect(ws.project?.id).toBe("s3-project");
+    expect(ws.projectPath).not.toBe(previousPath);
+    const onDisk = ProjectDocSchema.parse(JSON.parse(await readFile(ws.projectPath!, "utf8")));
+    expect(onDisk.models[0]!.model.elements.map((e) => e.id)).toEqual(["e1", "e2"]);
+    const previous = ProjectDocSchema.parse(JSON.parse(await readFile(previousPath, "utf8")));
+    expect(previous.id).not.toBe("s3-project");
+    const snap = await waitFor(
+      () => msgs.find((m) => m.type === "model-sync" && m.projectId === "s3-project"),
+      3000,
+      "handoff model snapshot"
+    );
+    expect(snap).toMatchObject({ type: "model-sync", projectId: "s3-project" });
+    sock.close();
+  });
+
+  test("bridge rejects a handoff when its metamodel is not loaded", async () => {
+    const msgs: SyncMessage[] = [];
+    const sock = new WebSocket(`ws://127.0.0.1:${port}`);
+    collector(sock, msgs);
+    await new Promise<void>((res, rej) => {
+      sock.addEventListener("open", () => res(), { once: true });
+      sock.addEventListener("error", () => rej(new Error("ws error")), { once: true });
+    });
+    sock.send(encodeMessage(hello("editor-push", "editor")));
+    const originalId = ws.project!.id;
+    const incoming = structuredClone(ws.project!);
+    incoming.id = "broken-s3-project";
+    incoming.models[0]!.metamodelId = "missing-metamodel";
+    incoming.models[0]!.model.metamodelId = "missing-metamodel";
+
+    sock.send(encodeMessage({ type: "project-push", origin: "editor-push", project: incoming }));
+    const result = await waitFor(
+      () => msgs.find((m) => m.type === "project-push-result" && m.projectId === "broken-s3-project"),
+      3000,
+      "rejected project push result"
+    );
+    expect(result).toMatchObject({ type: "project-push-result", ok: false });
+    if (result.type === "project-push-result") expect(result.errors[0]).toContain("not loaded");
+    expect(ws.project?.id).toBe(originalId);
+    sock.close();
+  });
 });

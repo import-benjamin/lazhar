@@ -31,6 +31,7 @@ import {
   isMcpProjectSource,
   localFileSource,
   mcpProjectSource,
+  storageProjectOutput,
   storageProjectSource,
   type ProjectSource,
 } from "./project-source";
@@ -42,10 +43,11 @@ import {
   loadPluginContributions,
   registerBuiltins,
   storageBackendId,
+  type StoragePluginEntry,
 } from "./plugins";
 import { getAuth, openAddEndpointDialog, openAuthDialog, saveAuth } from "./storage-auth";
 import { confirmDelete } from "./confirm";
-import { httpBackend, opfsBackend } from "@repo/store";
+import { httpBackend, opfsBackend, type StorageBackend } from "@repo/store";
 import { renderMarkdown } from "./md";
 import { initSplitters, paneCollapsed, togglePane } from "./splits";
 import { mountToasts, toast, mountNotificationCenter, toggleNotificationCenter, unreadCount } from "./toasts";
@@ -103,6 +105,8 @@ let modelName = "Untitled model";
  */
 let project: ProjectDoc | null = null;
 let projectSource: ProjectSource | null = null;
+let projectOutput: ProjectSource | null = null;
+let pendingMcpOutput: { projectId: string; output: ProjectSource } | null = null;
 let projectStore: ProjectStore | null = null;
 let activeModelEntryId: string | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -121,16 +125,24 @@ function scheduleSave() {
   }, 600);
 }
 
-async function saveNow(): Promise<void> {
-  if (!project) return;
+async function saveNow(): Promise<boolean> {
+  const doc = project;
+  const output = projectOutput;
+  if (!doc) return false;
   captureCurrent();
+  if (output && output.kind !== "storage") return true;
   try {
-    await (await ensureStore()).save(project);
+    const store = output ? state.storageBackends.get(output.id) : await ensureStore();
+    if (!store) throw new Error(`Output backend “${output?.id ?? "unknown"}” is not registered`);
+    await store.save(doc);
     void refreshKnownProjects();
+    return true;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     toast(`Autosave failed: ${msg}`, "error");
-    if (/\b(401|403)\b/.test(msg) && state.storage) void maybePromptHttpAuth(state.storage);
+    const backend = output ? state.storageBackends.get(output.id) : state.storage;
+    if (/\b(401|403)\b/.test(msg) && backend) void maybePromptHttpAuth(backend);
+    return false;
   }
 }
 
@@ -146,18 +158,14 @@ function storageBaseOf(e: { kind: string; baseUrl?: string; source?: string }): 
   return (paramBase ?? e.baseUrl ?? "").replace(/\/+$/, "");
 }
 
-/** Is this storage entry the one behind the active backend? */
-function isActiveStorageEntry(e: {
-  id: string;
-  kind: string;
-  name: string;
-  baseUrl?: string;
-  source?: string;
-}): boolean {
-  const b = state.storage;
-  if (!b) return false;
-  const id = storageBackendId(e as never, new URLSearchParams(location.search).get("storage-base"));
-  return b.id === id || b.name === e.name;
+function storageBackendForEntry(e: StoragePluginEntry): StorageBackend | undefined {
+  const id = storageBackendId(e, new URLSearchParams(location.search).get("storage-base"));
+  const backends = [...state.storageBackends.values()];
+  return backends.find((b) => b.id === id) ?? backends.find((b) => b.name === e.name);
+}
+
+function isActiveStorageEntry(e: StoragePluginEntry): boolean {
+  return state.storage ? storageBackendForEntry(e)?.id === state.storage.id : false;
 }
 
 function currentStorageSource(): ProjectSource | null {
@@ -165,9 +173,21 @@ function currentStorageSource(): ProjectSource | null {
   return entry ? storageProjectSource(entry, storageBaseOf(entry)) : null;
 }
 
-function currentMcpSource(): ProjectSource {
-  const entry = [...state.syncPlugins.values()][0];
+function storageOutputForBackend(backend: StorageBackend): ProjectSource {
+  const entry = [...state.storageEntries.values()].find((e) => storageBackendForEntry(e)?.id === backend.id);
+  return storageProjectOutput(backend, entry, entry ? storageBaseOf(entry) : undefined);
+}
+
+function currentStorageOutput(): ProjectSource | null {
+  return state.storage ? storageOutputForBackend(state.storage) : null;
+}
+
+function mcpSourceFor(entry: { id: string; url?: string } | undefined): ProjectSource {
   return mcpProjectSource(entry?.id ?? "mcp-bridge", entry?.url || state.defaultBridgeUrl);
+}
+
+function currentMcpSource(): ProjectSource {
+  return mcpSourceFor([...state.syncPlugins.values()][0]);
 }
 
 function activeSourceOf(): ProjectSource | null {
@@ -178,6 +198,12 @@ function activeSourceOf(): ProjectSource | null {
 
 function projectSourceOf(): ProjectSource | null {
   return projectSource ? displayProjectSource(projectSource, bridgeHandle?.status() ?? "off") : null;
+}
+
+function projectOutputOf(): ProjectSource | null {
+  if (!project) return null;
+  const output = pendingMcpOutput?.projectId === project.id ? pendingMcpOutput.output : projectOutput;
+  return output ? displayProjectSource(output, bridgeHandle?.status() ?? "off") : null;
 }
 
 /** Delete a project from the active non-live source; its models go with it (cascade). */
@@ -195,6 +221,8 @@ async function deleteProjectById(id: string): Promise<void> {
           if (project?.id === id) {
             project = null;
             projectSource = null;
+            projectOutput = null;
+            pendingMcpOutput = null;
             activeModelEntryId = null;
             modelName = "Untitled model";
             state.session = null;
@@ -251,13 +279,54 @@ async function selectSource(id: string): Promise<void> {
   if (!id.startsWith("src:")) return;
   const entry = [...state.storageEntries.values()].find((e) => e.id === id.slice(4));
   if (!entry) return;
-  const backendId = storageBackendId(entry, new URLSearchParams(location.search).get("storage-base"));
-  if (backendId && state.storageBackends.has(backendId)) {
-    state.setStorageBackend(backendId);
+  const backend = storageBackendForEntry(entry);
+  if (backend && state.setStorageBackend(backend.id)) {
     projectStore = null; // re-resolve against the newly selected backend
   }
   await probeActiveSource(entry);
   syncUI();
+}
+
+function selectOutput(id: string): void {
+  if (!project) {
+    toast("Open a project before choosing an output", "warning");
+    return;
+  }
+  if (id.startsWith("sync:")) {
+    if (!bridgeHandle || new URLSearchParams(location.search).get("bridge") === "off") {
+      toast("MCP output is unavailable because the bridge is disabled", "error");
+      return;
+    }
+    if (pendingMcpOutput?.projectId === project.id) {
+      toast("MCP handoff is already in progress", "info");
+      return;
+    }
+    const entry = state.syncPlugins.get(id.slice(5));
+    if (!entry) {
+      toast(`Unknown output target: ${id}`, "error");
+      return;
+    }
+    if (entry.url) state.defaultBridgeUrl = entry.url;
+    captureCurrent();
+    pendingMcpOutput = { projectId: project.id, output: mcpSourceFor(entry) };
+    bridgeHandle?.connect();
+    bridgeHandle?.pushProject(project);
+    toast(`Sending “${project.name}” to MCP…`);
+    syncUI();
+    return;
+  }
+  const backend = state.storageBackends.get(id);
+  if (!backend) {
+    toast(`Unknown output target: ${id}`, "error");
+    return;
+  }
+  const output = storageOutputForBackend(backend);
+  pendingMcpOutput = null;
+  projectOutput = output;
+  syncUI();
+  void saveNow().then((saved) => {
+    if (saved) toast(`Output: ${output.label} — project saved`, "success");
+  });
 }
 
 /**
@@ -381,6 +450,8 @@ function newProject(): void {
   void saveNow();
   project = createProjectDoc();
   projectSource = currentStorageSource();
+  projectOutput = currentStorageOutput();
+  pendingMcpOutput = null;
   activeModelEntryId = null;
   modelName = "Untitled model";
   state.session = null;
@@ -391,13 +462,15 @@ function newProject(): void {
 }
 
 /** Open a project document (from file or store), capturing the current one. */
-function openProjectDoc(doc: ProjectDoc, source: ProjectSource | null): void {
+function openProjectDoc(doc: ProjectDoc, source: ProjectSource | null, output: ProjectSource | null): void {
   if (project) {
     captureCurrent();
     void saveNow();
   }
   project = doc;
   projectSource = source;
+  projectOutput = output;
+  pendingMcpOutput = null;
   const entry = project.models.find((m) => m.id === project!.activeModelId) ?? project.models[0] ?? null;
   // Reset first: switchToModel early-returns when the target is already the
   // active entry id, so pre-setting it would silently skip opening the model.
@@ -449,7 +522,7 @@ async function openProjectFile(file: File): Promise<void> {
     toast(res.errors[0] ?? "Could not open the project", "error");
     return;
   }
-  openProjectDoc(res.doc, localFileSource(file.name));
+  openProjectDoc(res.doc, localFileSource(file.name), currentStorageOutput());
   toast(
     `Opened “${res.doc.name}” from local filesystem (${res.doc.models.length} ${res.doc.models.length === 1 ? "model" : "models"})`
   );
@@ -829,6 +902,8 @@ function syncRailSelection() {
 
 /** Push the current editor snapshot into the Solid panels (then flush). */
 function syncUI() {
+  const outputBackends = [...state.storageBackends.values()];
+  const selectedOutput = projectOutputOf();
   syncToolbar(
     {
       modelName,
@@ -855,10 +930,10 @@ function syncUI() {
       hasSpec: lastSpec !== null,
       railTab,
       unreadNotifications: unreadCount(),
-      outputTargets: [...state.storageEntries.values()].map((e) => ({
-        id: e.id,
-        name: e.name,
-        description: e.description,
+      outputTargets: outputBackends.map((backend) => ({
+        id: backend.id,
+        name: backend.name,
+        description: storageOutputForBackend(backend).detail,
       })),
       // center views are plugins: "canvas" wraps the active canvas plugin;
       // every `contributes.editors` entry (e.g. the json-editor plugin) is a view
@@ -891,9 +966,33 @@ function syncUI() {
           meta: bridgeHandle?.status() ?? "off",
         })),
       ],
+      outputs: project
+        ? [
+            ...outputBackends.map((backend) => {
+              const output = storageOutputForBackend(backend);
+              return {
+                id: `out:${backend.id}`,
+                name: output.label,
+                kind: "storage" as const,
+                icon: output.icon,
+                selected: selectedOutput?.id === backend.id,
+                meta: output.detail,
+              };
+            }),
+            ...[...state.syncPlugins.values()].map((s) => ({
+              id: `out:sync:${s.id}`,
+              name: s.name,
+              kind: "sync" as const,
+              icon: "plug-zap",
+              selected: selectedOutput?.id === `sync:${s.id}`,
+              meta: bridgeHandle?.status() ?? "off",
+            })),
+          ]
+        : [],
       bridgeStatus: bridgeHandle?.status() ?? "off",
       activeSource: activeSourceOf(),
       projectSource: projectSourceOf(),
+      projectOutput: selectedOutput,
     },
     state.tool
   );
@@ -978,6 +1077,7 @@ const toolbarCtx: ToolbarCtx = {
       try {
         const store = await ensureStore();
         const source = currentStorageSource();
+        const output = currentStorageOutput();
         const doc = await store.load(id);
         if (!doc) {
           toast(`Project ${id} not found`, "error");
@@ -985,7 +1085,7 @@ const toolbarCtx: ToolbarCtx = {
         }
         const errors = await ensureMetamodelsForDoc(doc);
         if (errors.length > 0) toast(errors[0]!, "error");
-        openProjectDoc(doc, source);
+        openProjectDoc(doc, source, output);
         toast(`Opened “${doc.name}”`);
       } catch (e) {
         toast(`Open failed: ${e instanceof Error ? e.message : e}`, "error");
@@ -1046,6 +1146,7 @@ const toolbarCtx: ToolbarCtx = {
     }
   },
   selectSource: (id) => void selectSource(id),
+  selectOutput: (id) => selectOutput(id),
   openFile: () => ($("#proj-file") as HTMLInputElement | null)?.click(),
   addEndpoint: () => addEndpoint(),
   deleteProject: (id) => void deleteProjectById(id),
@@ -2023,6 +2124,7 @@ function welcomeTile(): HTMLElement {
         card.addEventListener("click", async () => {
           const store = await ensureStore();
           const source = currentStorageSource();
+          const output = currentStorageOutput();
           const doc = await store.load(r.id);
           if (!doc) {
             toast("Project could not be loaded", "error");
@@ -2030,7 +2132,7 @@ function welcomeTile(): HTMLElement {
           }
           const errors = await ensureMetamodelsForDoc(doc);
           if (errors.length > 0) toast(errors[0]!, "error");
-          openProjectDoc(doc, source);
+          openProjectDoc(doc, source, output);
           toast(`Opened “${doc.name}”`);
         });
         recents.append(card);
@@ -2816,7 +2918,13 @@ let pendingRemoteModelId: string | null = null;
 
 // debug/console handle: window.__lazhar.bridge.status(), .catalog(), .requestProject(id)
 bridgeHandle = startLiveBridge(state, {
-  onStatusChange: () => syncUI(), // ws chip in the breadcrumb appears only when a ws is open
+  onStatusChange: (status) => {
+    if ((status === "unreachable" || status === "off") && pendingMcpOutput) {
+      pendingMcpOutput = null;
+      toast("MCP output handoff failed: bridge unavailable", "error");
+    }
+    syncUI();
+  },
   onCatalog: (projects) => {
     remoteCatalog = projects;
     renderedKind = null; // welcome tile embeds the remote list — force its rebuild
@@ -2837,7 +2945,8 @@ bridgeHandle = startLiveBridge(state, {
         pendingRemoteModelId = null;
       }
       try {
-        openProjectDoc(doc, currentMcpSource());
+        const source = currentMcpSource();
+        openProjectDoc(doc, source, source);
         toast(`Opened “${doc.name}” from MCP bridge (${doc.models.length} models)`);
         render();
       } catch (e) {
@@ -2845,8 +2954,20 @@ bridgeHandle = startLiveBridge(state, {
       }
     })();
   },
+  onProjectPushResult: (msg) => {
+    const pending = pendingMcpOutput;
+    if (!project || !pending || pending.projectId !== msg.projectId || project.id !== msg.projectId) return;
+    pendingMcpOutput = null;
+    if (msg.ok) {
+      projectOutput = pending.output;
+      toast(`“${project.name}” is ready for MCP co-design`, "success");
+    } else {
+      toast(`MCP handoff failed: ${msg.errors[0] ?? "unknown error"}`, "error");
+    }
+    syncUI();
+  },
   buildSync: (origin) => {
-    if (!isMcpProjectSource(projectSource)) return null;
+    if (pendingMcpOutput || !isMcpProjectSource(projectOutput)) return null;
     if (!state.session || !state.active || !activeModelEntryId) return null;
     return modelSync({
       origin,
@@ -2859,7 +2980,8 @@ bridgeHandle = startLiveBridge(state, {
     });
   },
   applyRemote: (msg) => {
-    if (project && !isMcpProjectSource(projectSource)) return;
+    if (pendingMcpOutput) return;
+    if (project && !isMcpProjectSource(projectOutput)) return;
     if (!project || msg.projectId !== project.id || !msg.modelId || !msg.doc) {
       // model-sync for a project we don't have open: pull it from the bridge
       if (msg.projectId && msg.projectId !== project?.id && remoteCatalog.some((p) => p.id === msg.projectId)) {

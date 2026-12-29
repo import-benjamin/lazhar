@@ -38,11 +38,11 @@ bun run dev        # editor on http://localhost:5173
 bun run mcp:ws     # stdio MCP + WebSocket bridge on ws://127.0.0.1:9977
 ```
 
-Open the bridge from the first breadcrumb segment (Sources ▸ MCP WebSocket
-bridge); a **ws status chip** then appears in the breadcrumb (not the status
-bar) and shows **live**. (Force-connect on load with `?bridge=ws://host:port`,
-disable with `?bridge=off`.)
-Open the same project in the editor (e.g. `projects/playable.lazhar.json`).
+Open a project in the editor (e.g. `projects/playable.lazhar.json`), then choose
+**Project output ▸ MCP WebSocket bridge** from the first breadcrumb segment.
+The editor hands the project to the bridge; after it is accepted, a **ws status
+chip** appears in the breadcrumb (not the status bar) and shows **live**.
+(Force-connect on load with `?bridge=ws://host:port`, disable with `?bridge=off`.)
 
 ## 3. Let the agent learn the language
 
@@ -61,8 +61,8 @@ the Markdown hand-off.
 
 ## 5. Make a change from the human
 
-Edit on the canvas — the agent sees it via `model_get` or the live feed,
-because every editor edit is pushed to the bridge and persisted to the
+Edit on the canvas with MCP output selected — the agent sees it via `model_get`
+or the live feed, because edits are pushed to the bridge and persisted to the
 `.lazhar.json` file by the server.
 
 ## 6. Prefer small batches when both sides edit

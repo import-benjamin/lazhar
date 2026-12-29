@@ -193,6 +193,28 @@ export class Workspace {
     }
   }
 
+  async openProjectDocument(doc: ProjectDoc): Promise<{ ok: boolean; errors: string[] }> {
+    const parsed = ProjectDocSchema.safeParse(doc);
+    if (!parsed.success) return { ok: false, errors: [parsed.error.issues[0]?.message ?? "invalid project document"] };
+    const errors = parsed.data.models.flatMap((m) =>
+      this.metamodelByDocId(m.metamodelId) ? [] : [`model "${m.name}" uses metamodel ${m.metamodelId} which is not loaded`]
+    );
+    if (errors.length > 0) return { ok: false, errors };
+    await mkdir(this.dir, { recursive: true });
+    const previousProject = this.project;
+    const previousPath = this.projectPath;
+    this.project = parsed.data;
+    this.projectPath = path.join(this.dir, `${encodeURIComponent(parsed.data.id)}.lazhar.json`);
+    try {
+      await this.saveProject();
+    } catch (e) {
+      this.project = previousProject;
+      this.projectPath = previousPath;
+      throw e;
+    }
+    return { ok: true, errors: [] };
+  }
+
   /** Create a fresh project in the workspace dir and make it current. */
   async createProject(name: string): Promise<ProjectDoc> {
     await mkdir(this.dir, { recursive: true });

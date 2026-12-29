@@ -210,6 +210,9 @@ html[data-theme="rose-pine-dawn"] {
     background-color var(--ui-motion-fast) ease,
     box-shadow var(--ui-motion-fast) ease;
 }
+.editor-breadcrumb__model--io {
+  max-width: 420px;
+}
 .editor-breadcrumb__model:hover,
 .breadcrumb-model--open {
   background: var(--ui-hover);
@@ -260,6 +263,17 @@ html[data-theme="rose-pine-dawn"] {
 .breadcrumb-seg-prefix[data-kind="sync"] {
   border-color: var(--color-hairline-strong);
   color: var(--color-zinc-200);
+}
+.breadcrumb-seg-prefix--output {
+  background: var(--ui-hover-strong);
+}
+.breadcrumb-seg-io-arrow {
+  flex: none;
+  color: var(--ui-muted);
+  font-size: 11px;
+}
+.editor-breadcrumb__model--io .breadcrumb-seg-prefix {
+  max-width: 120px;
 }
 .breadcrumb-seg-prefix-label {
   min-width: 0;

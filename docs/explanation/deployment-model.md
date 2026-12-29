@@ -27,9 +27,9 @@ client-local MCP server; the two meet through **files** (`.lazhar.json`).
    the first breadcrumb segment (or on load with `?bridge=ws://…`; disable with
    `?bridge=off`), and the ws status chip shows in the **breadcrumb** (visible
    only while a websocket is open).
-   The server pushes a snapshot on connect; every editor edit is pushed and
-   persisted, every MCP `model_apply`/`model_replace` appears on the canvas in
-   real time. Sync is **last-writer-wins on whole-model snapshots**
+   The server pushes a snapshot on connect; edits with MCP selected as Project
+   output are pushed and persisted, and every MCP `model_apply`/`model_replace`
+   appears on the canvas in real time. Sync is **last-writer-wins on whole-model snapshots**
    (protocol v1, see [sync protocol reference](../reference/sync-protocol.md)).
 
 Because sync is snapshot-based and element ids are caller-supplied, replaying

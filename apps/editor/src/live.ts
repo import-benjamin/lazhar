@@ -1,4 +1,11 @@
-import { decodeMessage, encodeMessage, hello, type CatalogProject, type ModelSyncMessage } from "@repo/sync";
+import {
+  decodeMessage,
+  encodeMessage,
+  hello,
+  type CatalogProject,
+  type ModelSyncMessage,
+  type ProjectPushResultMessage,
+} from "@repo/sync";
 import type { ProjectDoc } from "@repo/store";
 import type { EditorState } from "./state";
 import { refreshIcons } from "./icons";
@@ -39,6 +46,7 @@ export interface LiveBridgeHooks {
   onCatalog?: (projects: CatalogProject[]) => void;
   /** The bridge sent a full project document (answer to a project request). */
   onProjectSync?: (project: ProjectDoc) => void;
+  onProjectPushResult?: (msg: ProjectPushResultMessage) => void;
   /** Bridge status changed (off/connecting/live/unreachable) — the breadcrumb chip listens. */
   onStatusChange?: (s: BridgeStatus) => void;
 }
@@ -48,6 +56,7 @@ export interface LiveBridgeHandle {
   connect: () => void;
   requestCatalog: () => void;
   requestProject: (projectId: string) => void;
+  pushProject: (project: ProjectDoc) => void;
   catalog: () => CatalogProject[];
 }
 
@@ -75,6 +84,7 @@ export function startLiveBridge(state: EditorState, hooks: LiveBridgeHooks): Liv
       connect: () => {},
       requestCatalog: () => {},
       requestProject: () => {},
+      pushProject: () => {},
       catalog: () => [],
     };
     return noop;
@@ -194,6 +204,9 @@ export function startLiveBridge(state: EditorState, hooks: LiveBridgeHooks): Liv
         } catch (e) {
           log("sys", `onProjectSync failed: ${e instanceof Error ? e.message : String(e)}`);
         }
+      } else if (msg.type === "project-push-result") {
+        log("in", `project-push-result ${msg.projectId}: ${msg.ok ? "ok" : msg.errors.join("; ")}`);
+        hooks.onProjectPushResult?.(msg);
       } else if (msg.type === "hello") {
         log("in", `bridge hello from ${msg.clientId}${msg.label ? ` (${msg.label})` : ""}`);
       } else if (msg.type === "ping") {
@@ -324,6 +337,11 @@ export function startLiveBridge(state: EditorState, hooks: LiveBridgeHooks): Liv
     requestProject: (projectId) => {
       log("out", `request project ${projectId}`);
       send(encodeMessage({ type: "request", origin: id, kind: "project", projectId }));
+      if (!(ws && ws.readyState === WebSocket.OPEN)) connect();
+    },
+    pushProject: (project) => {
+      log("out", `push project ${project.id}`);
+      send(encodeMessage({ type: "project-push", origin: id, project }));
       if (!(ws && ws.readyState === WebSocket.OPEN)) connect();
     },
     catalog: () => catalog,

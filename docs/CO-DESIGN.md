@@ -60,7 +60,7 @@ bun run mcp:ws                 # stdio MCP + ws://127.0.0.1:9977
 ```
 
 Then run the editor (`bun run dev`) and open the bridge from the **first
-breadcrumb segment** (Sources ▸ MCP WebSocket bridge) — it connects to
+breadcrumb segment** (Browse source ▸ MCP WebSocket bridge) — it connects to
 `ws://127.0.0.1:9977` and a **ws status chip appears in the breadcrumb** (next
 to the project segment; it is only visible once a websocket is open).
 Force-connect on load with `?bridge=ws://host:port`, disable with `?bridge=off`.
@@ -73,19 +73,21 @@ and `bridgeUrl`. Open `appUrl` in a browser, then open the same
 button). The server also pushes a snapshot to every editor the moment it
 connects.
 
-From then on: every edit in an MCP-opened project is pushed to the bridge (and
-persisted to the project file by the server), and every `model_apply` /
-`model_replace` tool call is pushed into the editor canvas in real time. Sync is
-last-writer-wins on whole-model snapshots (`packages/sync`, protocol v1).
+From then on: every edit while **MCP is selected as Project output** is pushed
+to the bridge (and persisted to the project file by the server), and every
+`model_apply` / `model_replace` tool call is pushed into the editor canvas in
+real time. Sync is last-writer-wins on whole-model snapshots (`packages/sync`,
+protocol v1).
 
-**Inputs are plugins too.** On the welcome screen choose: **Open local file…**
-(local filesystem input plugin) or **MCP bridge…** (WebSocket input plugin).
-The bridge answers with a `catalog` message listing every project/model the
-MCP side has (workspace dir + open project); click any model to pull the full
-project (`request` → `project-sync`) and display it. A `model-sync` for an
-unknown project auto-pulls that project only when no project is open or the open
-project is already an MCP project; projects from every other source are never
-broadcast to the bridge.
+**Inputs and outputs are independent.** Open a project from the local
+filesystem, S3, browser storage, or the MCP catalog, then choose **Project
+output** in the first breadcrumb segment. A storage output saves the current
+project immediately and autosaves later edits there. An MCP output sends the
+full project with `project-push`, waits for `project-push-result`, and only then
+enables live `model-sync` edits; the input badge continues to show the original
+source. To pull instead, request the bridge `catalog` and pick a model
+(`request` → `project-sync`). Unknown-project auto-pull is limited to editors
+with no project open or with MCP output already selected.
 
 On static hosting (GitHub Pages) there is no bridge — use channel 1.
 

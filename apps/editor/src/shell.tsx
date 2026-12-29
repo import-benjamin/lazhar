@@ -45,8 +45,10 @@ export interface ShellSnapshot {
   knownProjects: { id: string; name: string; updatedAt: string }[];
   /** Selectable sources in the first breadcrumb segment (storage backends + MCP bridge). */
   sources: { id: string; name: string; kind: "storage" | "sync"; icon: string; selected: boolean; meta?: string }[];
+  outputs: { id: string; name: string; kind: "storage" | "sync"; icon: string; selected: boolean; meta?: string }[];
   activeSource: ProjectSource | null;
   projectSource: ProjectSource | null;
+  projectOutput: ProjectSource | null;
   /** Live-bridge status ("off" | "connecting" | "live" | "unreachable") — chip shows only when a ws is open. */
   bridgeStatus: string;
 }
@@ -80,6 +82,7 @@ export interface ShellContext {
   saveToTarget(targetId: string): void;
   /** Select a source from the first breadcrumb segment (storage backend id or "sync:<id>"). */
   selectSource(id: string): void;
+  selectOutput(id: string): void;
   /** Open a .lazhar.json project file from disk. */
   openFile(): void;
   /** Create and use a new HTTP/S3 endpoint (URL + optional auth). */
@@ -184,6 +187,7 @@ interface BreadcrumbDropdownProps {
   icon?: string;
   /** Leading context inside the segment button (e.g. the active source). */
   prefix?: ProjectSource;
+  output?: ProjectSource;
   items: BreadcrumbItem[];
   /** Optional labeled sections (rendered instead of the flat `items` list when provided). */
   sections?: { label: string; items: BreadcrumbItem[] }[];
@@ -328,10 +332,10 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
       >
         <button
           type="button"
-          class={`editor-breadcrumb__model ${open() ? "breadcrumb-model--open" : ""}`}
+          class={`editor-breadcrumb__model ${props.output ? "editor-breadcrumb__model--io" : ""} ${open() ? "breadcrumb-model--open" : ""}`}
           aria-haspopup="menu"
           aria-expanded={open() ? "true" : "false"}
-          aria-label={props.prefix ? `${props.label} — ${props.prefix.detail}` : undefined}
+          aria-label={`${props.label}${props.prefix ? ` — input ${props.prefix.detail}` : ""}${props.output ? ` — output ${props.output.detail}` : ""}`}
           disabled={props.disabled}
           onClick={toggle}
         >
@@ -339,10 +343,25 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
             <Icon name={props.icon!} size={13} class="breadcrumb-seg-icon" />
           </Show>
           <Show when={props.prefix}>
-            <span class="breadcrumb-seg-prefix" data-kind={props.prefix!.kind} title={props.prefix!.detail}>
+            <span class="breadcrumb-seg-prefix" data-kind={props.prefix!.kind} title={`Input: ${props.prefix!.detail}`}>
               <Icon name={props.prefix!.icon} size={11} />
               <span class="breadcrumb-seg-prefix-label">{props.prefix!.label}</span>
             </span>
+          </Show>
+          <Show when={props.output}>
+            <Show when={props.prefix}>
+              <span class="breadcrumb-seg-io-arrow">→</span>
+            </Show>
+            <span
+              class="breadcrumb-seg-prefix breadcrumb-seg-prefix--output"
+              data-kind={props.output!.kind}
+              title={`Output: ${props.output!.detail}`}
+            >
+              <Icon name={props.output!.icon} size={11} />
+              <span class="breadcrumb-seg-prefix-label">{props.output!.label}</span>
+            </span>
+          </Show>
+          <Show when={props.prefix || props.output}>
             <span class="breadcrumb-seg-divider">·</span>
           </Show>
           <span class="breadcrumb-seg-label">{props.label}</span>
@@ -487,6 +506,7 @@ function ProjectBreadcrumb(props: ShellProps) {
   const label = () => props.snapshot.project?.name ?? "Untitled project";
   const activeSource = () => props.snapshot.activeSource;
   const source = () => (props.snapshot.project ? props.snapshot.projectSource : activeSource());
+  const output = () => props.snapshot.projectOutput;
   // projects can be deleted from non-live sources only (the MCP bridge has no delete message)
   const projectsDeletable = () => activeSource()?.kind === "storage";
   return (
@@ -494,24 +514,36 @@ function ProjectBreadcrumb(props: ShellProps) {
       label={label()}
       icon="folder"
       prefix={source() ?? undefined}
+      output={output() ?? undefined}
       renamable={!!props.snapshot.project}
       onRename={(name) => props.ctx.renameProject(name)}
       onSelect={(id) => {
-        if (id.startsWith("sync:")) props.ctx.selectSource(id);
+        if (id.startsWith("out:")) props.ctx.selectOutput(id.slice(4));
+        else if (id.startsWith("sync:")) props.ctx.selectSource(id);
         else if (id.startsWith("src:")) props.ctx.selectSource(id);
         else props.ctx.switchProject?.(id);
       }}
-      searchPlaceholder="Search sources, projects…"
+      searchPlaceholder="Search sources, outputs, projects…"
       items={[]}
       sections={[
         {
-          label: "Sources",
+          label: "Browse source",
           items: props.snapshot.sources.map((s) => ({
             id: s.id,
             label: s.name,
             meta: s.meta ?? s.kind,
             selected: s.selected,
             icon: s.icon,
+          })),
+        },
+        {
+          label: "Project output",
+          items: props.snapshot.outputs.map((o) => ({
+            id: o.id,
+            label: o.name,
+            meta: o.meta ?? o.kind,
+            selected: o.selected,
+            icon: o.icon,
           })),
         },
         {
