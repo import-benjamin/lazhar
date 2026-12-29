@@ -72,19 +72,19 @@ on `core` + `plugin-api`; the app is the composition root. Deep dive:
 
 ## Repository layout
 
-| Path                              | What                                                                                    |
-| --------------------------------- | --------------------------------------------------------------------------------------- |
-| `apps/editor`                     | PWA editor (breadcrumb: source ▸ project ▸ model ▸ view, canvas, panels, OPFS autosave) |
-| `apps/mcp`                        | stdio MCP server + optional WebSocket live bridge                                       |
-| `packages/core`                   | kernel: metamodel compile, model store, validation, views (pure)                        |
-| `packages/plugin-api` / `runtime` | manifest schema, contribution points · plugin host, trust tiers, registries             |
-| `packages/workflow`               | typed DAG engine, cache, built-in steps                                                 |
-| `packages/store`                  | `.lazhar.json` project format, OPFS/local/HTTP(S3) backends                             |
-| `packages/sync`                   | live-bridge protocol v1 (editor ↔ MCP WebSocket)                                        |
-| `packages/spec` / `ui`            | deterministic Markdown spec renderer · shared SolidJS components                        |
-| `plugins/`                        | first-party plugin manifests (metamodels, storage, canvas, editors, exporters, sync)    |
-| `projects/`                       | sample `.lazhar.json` workspace (default `--dir` of the MCP server)                     |
-| `docs/`                           | Diátaxis documentation (tutorials, how-to, explanation, reference)                      |
+| Path                              | What                                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `apps/editor`                     | PWA editor (breadcrumb: input → output · project ▸ model ▸ view, canvas, panels, OPFS autosave) |
+| `apps/mcp`                        | stdio MCP server + optional WebSocket live bridge                                               |
+| `packages/core`                   | kernel: metamodel compile, model store, validation, views (pure)                                |
+| `packages/plugin-api` / `runtime` | manifest schema, contribution points · plugin host, trust tiers, registries                     |
+| `packages/workflow`               | typed DAG engine, cache, built-in steps                                                         |
+| `packages/store`                  | `.lazhar.json` project format, OPFS/local/HTTP(S3) backends                                     |
+| `packages/sync`                   | live-bridge protocol v1 (editor ↔ MCP WebSocket)                                                |
+| `packages/spec` / `ui`            | deterministic Markdown spec renderer · shared SolidJS components                                |
+| `plugins/`                        | first-party plugin manifests (metamodels, storage, canvas, editors, exporters, sync)            |
+| `projects/`                       | sample `.lazhar.json` workspace (default `--dir` of the MCP server)                             |
+| `docs/`                           | Diátaxis documentation (tutorials, how-to, explanation, reference)                              |
 
 ## Documentation
 

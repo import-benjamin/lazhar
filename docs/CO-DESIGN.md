@@ -59,10 +59,10 @@ bun run mcp:ws                 # stdio MCP + ws://127.0.0.1:9977
 # or: bun run mcp -- --ws 9977 --dir ./projects --project ./projects/demo.lazhar.json
 ```
 
-Then run the editor (`bun run dev`) and open the bridge from the **first
-breadcrumb segment** (Browse source ▸ MCP WebSocket bridge) — it connects to
+Then run the editor (`bun run dev`) and open the bridge from the **Input
+breadcrumb** (Browse source ▸ MCP WebSocket bridge) — it connects to
 `ws://127.0.0.1:9977` and a **ws status chip appears in the breadcrumb** (next
-to the project segment; it is only visible once a websocket is open).
+to the input/output route; it is only visible once a websocket is open).
 Force-connect on load with `?bridge=ws://host:port`, disable with `?bridge=off`.
 
 To have the MCP side hand you the exact link, call the **`bridge_connect`**
@@ -80,12 +80,12 @@ real time. Sync is last-writer-wins on whole-model snapshots (`packages/sync`,
 protocol v1).
 
 **Inputs and outputs are independent.** Open a project from the local
-filesystem, S3, browser storage, or the MCP catalog, then choose **Project
-output** in the first breadcrumb segment. A storage output saves the current
+filesystem, S3, browser storage, or the MCP catalog, then choose a target in
+the **Output** breadcrumb. A storage output saves the current
 project immediately and autosaves later edits there. An MCP output sends the
 full project with `project-push`, waits for `project-push-result`, and only then
-enables live `model-sync` edits; the input badge continues to show the original
-source. To pull instead, request the bridge `catalog` and pick a model
+enables live `model-sync` edits; the Input breadcrumb continues to show the
+original source. To pull instead, request the bridge `catalog` and pick a model
 (`request` → `project-sync`). Unknown-project auto-pull is limited to editors
 with no project open or with MCP output already selected.
 

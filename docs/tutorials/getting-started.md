@@ -19,11 +19,11 @@ files — the same mechanism the production build uses on GitHub Pages.
 
 On the welcome screen, choose **Open local file…** and pick
 `projects/playable.lazhar.json` from the repo. The breadcrumb at the top left
-now reads `input → output · project ▸ model ▸ view`. The **first segment shows
-where the project came from and where edits go**. Its dropdown separates
-**Browse source** (OPFS, localStorage, HTTP/S3, MCP bridge) from **Project
-output** (where this project saves or syncs) and **Projects**. Use the
-dropdowns to switch source, output, project, model, or center view.
+now reads `input → output · project ▸ model ▸ view`. **Input** shows where the
+project came from and opens **Browse source** (OPFS, localStorage, HTTP/S3, MCP
+bridge). **Output** independently chooses where this project saves or syncs.
+The **Project** dropdown lists and creates projects. Use these dropdowns to
+switch input, output, project, model, or center view.
 
 ## 3. Pick a metamodel and a model
 

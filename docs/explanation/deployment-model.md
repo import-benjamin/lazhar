@@ -24,7 +24,7 @@ client-local MCP server; the two meet through **files** (`.lazhar.json`).
    on the MCP side.
 2. **Live bridge** — local development only: `bun run mcp:ws` hosts
    `ws://127.0.0.1:9977`; the editor connects when you pick the MCP source in
-   the first breadcrumb segment (or on load with `?bridge=ws://…`; disable with
+   the Input breadcrumb (or on load with `?bridge=ws://…`; disable with
    `?bridge=off`), and the ws status chip shows in the **breadcrumb** (visible
    only while a websocket is open).
    The server pushes a snapshot on connect; edits with MCP selected as Project

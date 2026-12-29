@@ -149,7 +149,7 @@ async function saveNow(): Promise<boolean> {
 /** Cached project list for the breadcrumb project dropdown. */
 let knownProjectsCache: { id: string; name: string; updatedAt: string }[] = [];
 
-// --- source selection (first breadcrumb segment) ---------------------------
+// --- source selection (input breadcrumb) -----------------------------------
 
 /** Resolved base URL of an http storage entry (?storage-base= override wins for manifest entries). */
 function storageBaseOf(e: { kind: string; baseUrl?: string; source?: string }): string | undefined {
@@ -947,7 +947,7 @@ function syncUI() {
       ],
       activeViewId: state.activeViewId,
       knownProjects: knownProjectsCache,
-      // sources selectable from the first breadcrumb segment: storage backends + MCP bridge
+      // sources selectable from the input breadcrumb: storage backends + MCP bridge
       sources: [
         ...[...state.storageEntries.values()].map((e) => ({
           id: `src:${e.id}`,
@@ -971,7 +971,7 @@ function syncUI() {
             ...outputBackends.map((backend) => {
               const output = storageOutputForBackend(backend);
               return {
-                id: `out:${backend.id}`,
+                id: backend.id,
                 name: output.label,
                 kind: "storage" as const,
                 icon: output.icon,
@@ -980,7 +980,7 @@ function syncUI() {
               };
             }),
             ...[...state.syncPlugins.values()].map((s) => ({
-              id: `out:sync:${s.id}`,
+              id: `sync:${s.id}`,
               name: s.name,
               kind: "sync" as const,
               icon: "plug-zap",

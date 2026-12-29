@@ -17,7 +17,7 @@ independently chooses where the open project saves or syncs.
 
 Three ways to aim the HTTP backend at your endpoint:
 
-1. **Add it in the app**: first breadcrumb segment ▸ _Add HTTP/S3 endpoint…_ —
+1. **Add it in the app**: **Input** breadcrumb ▸ _Add HTTP/S3 endpoint…_ —
    enter a name, the endpoint URL and optional credentials, then _Add & use
    endpoint_. The source is registered and selected immediately (and appears
    in the Browse source list from then on).
@@ -26,14 +26,14 @@ Three ways to aim the HTTP backend at your endpoint:
 3. Leave the manifest and append the override to the app URL:
    `https://<your-pages-host>/?storage-base=https://s3.example.com/lazhar`.
 
-The first breadcrumb segment shows **input → output** next to the project name:
-**Local file**, **S3 · endpoint name**, browser storage, or **MCP live** on the
-input side, and the selected save/sync target on the output side. Hover either
-badge for its filename, endpoint URL, websocket URL, or connection status.
-**Browse source** selects where to open projects; **Project output** independently
-selects where this project saves or syncs.
+The **Input** and **Output** breadcrumbs show **input → output** next to the
+project name: **Local file**, **S3 · endpoint name**, browser storage, or **MCP
+live** on the input side, and the selected save/sync target on the output side.
+Hover either control for its filename, endpoint URL, websocket URL, or
+connection status. **Input ▸ Browse source** selects where to open projects;
+**Output** independently selects where this project saves or syncs.
 
-For example, choose **Open local file…**, then **Project output ▸ S3 · Team
+For example, choose **Input ▸ Open local file…**, then **Output ▸ S3 · Team
 bucket**. The editor saves the project to that endpoint immediately and autosaves
 subsequent edits there while retaining **Local file** as the input. **Export ▸
 Save to …** remains available for a one-off copy without changing the output.
@@ -51,8 +51,8 @@ Allow CORS from your hosting origin. Project files are plain
 
 ## Authentication (S3 / gateway endpoints)
 
-Select the HTTP/S3 source from the **first breadcrumb segment** (Browse source ▸
-HTTP endpoint). If the endpoint answers **401/403**, the editor opens an
+Select the HTTP/S3 source from the **Input breadcrumb** (Browse source ▸ HTTP
+endpoint). If the endpoint answers **401/403**, the editor opens an
 **Endpoint authentication** dialog:
 
 | Scheme        | What it does                                                                                                                                                                       |
@@ -73,9 +73,9 @@ HTTP endpoint). If the endpoint answers **401/403**, the editor opens an
 
 ## Deleting projects
 
-In the first breadcrumb segment ▸ **Projects**, hover a project and click the
-trash icon (available for non-live sources: OPFS, localStorage, HTTP/S3 — the
-MCP bridge has no delete message). A confirmation prompt shows what will be
+In the **Project** breadcrumb, hover a project and click the trash icon
+(available for non-live sources: OPFS, localStorage, HTTP/S3 — the MCP bridge
+has no delete message). A confirmation prompt shows what will be
 removed; confirming **deletes the project and cascades to all its models** from
 that source. Deleting the currently open project closes it.
 

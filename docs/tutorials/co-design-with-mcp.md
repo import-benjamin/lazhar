@@ -39,7 +39,7 @@ bun run mcp:ws     # stdio MCP + WebSocket bridge on ws://127.0.0.1:9977
 ```
 
 Open a project in the editor (e.g. `projects/playable.lazhar.json`), then choose
-**Project output ▸ MCP WebSocket bridge** from the first breadcrumb segment.
+**MCP WebSocket bridge** from the **Output** breadcrumb.
 The editor hands the project to the bridge; after it is accepted, a **ws status
 chip** appears in the breadcrumb (not the status bar) and shows **live**.
 (Force-connect on load with `?bridge=ws://host:port`, disable with `?bridge=off`.)

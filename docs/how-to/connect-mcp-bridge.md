@@ -20,11 +20,11 @@ bun run mcp -- --ws 9977 --dir "$PWD/projects" --project "$PWD/projects/playable
 bun run dev     # http://localhost:5173
 ```
 
-The bridge is **not** auto-connected by default. Open it from the **first
-breadcrumb segment**: Browse source ▸ **MCP WebSocket bridge** connects to
+The bridge is **not** auto-connected by default. Open it from the **Input
+breadcrumb**: Browse source ▸ **MCP WebSocket bridge** connects to
 `ws://127.0.0.1:9977` (the default URL contributed by the `mcp-sync` plugin)
 and requests the project catalog. Once a websocket is open, the **ws status
-chip appears in the breadcrumb** (next to the project segment — it is no
+chip appears in the breadcrumb** (next to the input/output route — it is no
 longer in the status bar) showing `…` / `live` / `retry`.
 
 ## 3. URL parameters
@@ -36,10 +36,10 @@ longer in the status bar) showing `…` / `live` / `retry`.
 
 ## 4. Use it
 
-- To co-design the current project, open the first breadcrumb segment and choose
-  **Project output ▸ MCP WebSocket bridge**. The editor pushes the full project
-  and waits for the bridge to accept it before enabling live edits. The input
-  badge still shows the original filesystem, S3, or browser-storage source.
+- To co-design the current project, open the **Output** breadcrumb and choose
+  **MCP WebSocket bridge**. The editor pushes the full project
+  and waits for the bridge to accept it before enabling live edits. The Input
+  breadcrumb still shows the original filesystem, S3, or browser-storage source.
 - Edit with **MCP output** selected → changes are pushed to the bridge and
   persisted by the server. Call `model_apply`/`model_replace` from the LLM →
   changes appear on the canvas.

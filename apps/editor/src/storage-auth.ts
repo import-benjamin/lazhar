@@ -8,7 +8,7 @@ import { refreshIcons } from "./icons";
  * Two flows:
  * - `openAuthDialog` — authenticate an existing endpoint (opened on 401/403).
  * - `openAddEndpointDialog` — create a brand-new HTTP/S3 source (URL + name +
- *   optional auth) from the breadcrumb's Sources section; the new backend is
+ *   optional auth) from the breadcrumb's Input menu; the new backend is
  *   registered and selected.
  *
  * Credentials live in memory for the session and — only when the user ticks

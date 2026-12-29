@@ -8,7 +8,7 @@ hardcoded in the host. See `README.md` (architecture), `docs/CO-DESIGN.md` (MCP 
 dive), `SPEC.md` (hand-off format).
 
 ```
-apps/editor   PWA: breadcrumb (project ▸ model ▸ view), PixiJS canvas, workflows, OPFS autosave
+apps/editor   PWA: breadcrumb (input → output · project ▸ model ▸ view), PixiJS canvas, workflows, OPFS autosave
 apps/mcp      stdio MCP server + optional WebSocket live bridge (localhost)
 packages/     core (metamodel compile, model store, validation) · plugin-api · runtime ·
               workflow (typed DAG) · store (.lazhar.json, OPFS/local/HTTP) · sync (bridge protocol) · spec · ui
@@ -84,7 +84,7 @@ In Vibe: `vibe mcp add lazhar --transport stdio --command bun --arg run --arg --
 ### Two sync channels (same kernel, same validation on both sides)
 
 1. **Files** — `.lazhar.json` is the interchange format (works on static hosting too): export/import in the editor's Export/Open menus; `project_open` on the MCP side.
-2. **Live bridge** — local dev: `bun run mcp:ws` + `bun run dev`; the editor connects when the user picks the MCP source in the first breadcrumb segment (`?bridge=…` to force-connect on load, `?bridge=off` to disable), shows a **ws chip in the breadcrumb** (visible only while a websocket is open), and clicking it opens the live feed. The server pushes a snapshot to each editor on connect; edits while MCP is selected as **Project output** are pushed to the bridge and persisted to the project file, and every MCP `model_apply`/`model_replace` appears on the canvas in real time. Projects with any other output keep their input badge and are not broadcast. Sync is **last-writer-wins on whole-model snapshots** (`packages/sync`, protocol v1) — element ids are caller-supplied, so snapshot replace is idempotent.
+2. **Live bridge** — local dev: `bun run mcp:ws` + `bun run dev`; the editor connects when the user picks the MCP source in the Input breadcrumb (`?bridge=…` to force-connect on load, `?bridge=off` to disable), shows a **ws chip in the breadcrumb** (visible only while a websocket is open), and clicking it opens the live feed. The server pushes a snapshot to each editor on connect; edits while MCP is selected as **Project output** are pushed to the bridge and persisted to the project file, and every MCP `model_apply`/`model_replace` appears on the canvas in real time. Projects with any other output keep their Input breadcrumb unchanged and are not broadcast. Sync is **last-writer-wins on whole-model snapshots** (`packages/sync`, protocol v1) — element ids are caller-supplied, so snapshot replace is idempotent.
 
 ## Co-working with an LLM (recommended flow)
 
