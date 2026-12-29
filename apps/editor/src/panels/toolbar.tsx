@@ -32,6 +32,7 @@ const INITIAL_SNAPSHOT: ShellSnapshot = {
   knownProjects: [],
   sources: [],
   activeSource: null,
+  projectSource: null,
   bridgeStatus: "off",
 };
 

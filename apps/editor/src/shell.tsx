@@ -12,6 +12,7 @@ import {
   type SidebarRailItem,
 } from "@repo/ui";
 import type { EditorTool } from "./state";
+import type { ProjectSource } from "./project-source";
 import type { RailTab } from "./panels/rail";
 import { paneCollapsed } from "./splits";
 
@@ -44,8 +45,8 @@ export interface ShellSnapshot {
   knownProjects: { id: string; name: string; updatedAt: string }[];
   /** Selectable sources in the first breadcrumb segment (storage backends + MCP bridge). */
   sources: { id: string; name: string; kind: "storage" | "sync"; icon: string; selected: boolean; meta?: string }[];
-  /** The source currently in use, shown as a prefix of the first breadcrumb segment. */
-  activeSource: { id: string; name: string; icon: string; kind: "storage" | "sync" } | null;
+  activeSource: ProjectSource | null;
+  projectSource: ProjectSource | null;
   /** Live-bridge status ("off" | "connecting" | "live" | "unreachable") — chip shows only when a ws is open. */
   bridgeStatus: string;
 }
@@ -182,7 +183,7 @@ interface BreadcrumbDropdownProps {
   label: string;
   icon?: string;
   /** Leading context inside the segment button (e.g. the active source). */
-  prefix?: { icon: string; label: string };
+  prefix?: ProjectSource;
   items: BreadcrumbItem[];
   /** Optional labeled sections (rendered instead of the flat `items` list when provided). */
   sections?: { label: string; items: BreadcrumbItem[] }[];
@@ -330,6 +331,7 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
           class={`editor-breadcrumb__model ${open() ? "breadcrumb-model--open" : ""}`}
           aria-haspopup="menu"
           aria-expanded={open() ? "true" : "false"}
+          aria-label={props.prefix ? `${props.label} — ${props.prefix.detail}` : undefined}
           disabled={props.disabled}
           onClick={toggle}
         >
@@ -337,7 +339,7 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
             <Icon name={props.icon!} size={13} class="breadcrumb-seg-icon" />
           </Show>
           <Show when={props.prefix}>
-            <span class="breadcrumb-seg-prefix" title={`Source: ${props.prefix!.label}`}>
+            <span class="breadcrumb-seg-prefix" data-kind={props.prefix!.kind} title={props.prefix!.detail}>
               <Icon name={props.prefix!.icon} size={11} />
               <span class="breadcrumb-seg-prefix-label">{props.prefix!.label}</span>
             </span>
@@ -484,13 +486,14 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
 function ProjectBreadcrumb(props: ShellProps) {
   const label = () => props.snapshot.project?.name ?? "Untitled project";
   const activeSource = () => props.snapshot.activeSource;
+  const source = () => (props.snapshot.project ? props.snapshot.projectSource : activeSource());
   // projects can be deleted from non-live sources only (the MCP bridge has no delete message)
   const projectsDeletable = () => activeSource()?.kind === "storage";
   return (
     <BreadcrumbDropdown
       label={label()}
       icon="folder"
-      prefix={activeSource() ? { icon: activeSource()!.icon, label: activeSource()!.name } : undefined}
+      prefix={source() ?? undefined}
       renamable={!!props.snapshot.project}
       onRename={(name) => props.ctx.renameProject(name)}
       onSelect={(id) => {
@@ -534,7 +537,7 @@ function ProjectBreadcrumb(props: ShellProps) {
       }
       actions={[
         { label: "New project", icon: "plus", onClick: () => props.ctx.newProject?.() },
-        { label: "Open file…", icon: "folder-open", onClick: () => props.ctx.openFile() },
+        { label: "Open local file…", icon: "folder-open", onClick: () => props.ctx.openFile() },
         { label: "Add HTTP/S3 endpoint…", icon: "cloud", onClick: () => props.ctx.addEndpoint() },
       ]}
     />

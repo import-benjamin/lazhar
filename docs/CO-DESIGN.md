@@ -73,17 +73,19 @@ and `bridgeUrl`. Open `appUrl` in a browser, then open the same
 button). The server also pushes a snapshot to every editor the moment it
 connects.
 
-From then on: every edit in the editor is pushed to the bridge (and persisted
-to the project file by the server), and every `model_apply` / `model_replace`
-tool call is pushed into the editor canvas in real time. Sync is
+From then on: every edit in an MCP-opened project is pushed to the bridge (and
+persisted to the project file by the server), and every `model_apply` /
+`model_replace` tool call is pushed into the editor canvas in real time. Sync is
 last-writer-wins on whole-model snapshots (`packages/sync`, protocol v1).
 
-**Inputs are plugins too.** On the welcome screen choose: **Open file…**
+**Inputs are plugins too.** On the welcome screen choose: **Open local file…**
 (local filesystem input plugin) or **MCP bridge…** (WebSocket input plugin).
 The bridge answers with a `catalog` message listing every project/model the
 MCP side has (workspace dir + open project); click any model to pull the full
 project (`request` → `project-sync`) and display it. A `model-sync` for an
-unknown project auto-pulls that project.
+unknown project auto-pulls that project only when no project is open or the open
+project is already an MCP project; projects from every other source are never
+broadcast to the bridge.
 
 On static hosting (GitHub Pages) there is no bridge — use channel 1.
 

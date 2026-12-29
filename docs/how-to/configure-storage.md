@@ -25,8 +25,11 @@ Three ways to aim the HTTP backend at your endpoint:
 3. Leave the manifest and append the override to the app URL:
    `https://<your-pages-host>/?storage-base=https://s3.example.com/lazhar`.
 
-The first breadcrumb segment always shows the **active source** as a prefix
-(icon + name) next to the project name.
+The first breadcrumb segment shows the open project's origin next to its name:
+**Local file** for filesystem imports, **S3 · endpoint name** for HTTP/S3 loads,
+and **MCP live** for websocket projects. Hover the badge for the filename,
+endpoint URL, or websocket URL and connection status. The **Sources** list still
+selects the backend used to browse projects.
 
 The endpoint must answer:
 

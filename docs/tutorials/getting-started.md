@@ -17,13 +17,13 @@ files — the same mechanism the production build uses on GitHub Pages.
 
 ## 2. Open a project
 
-On the welcome screen, choose **Open file…** and pick
+On the welcome screen, choose **Open local file…** and pick
 `projects/playable.lazhar.json` from the repo. The breadcrumb at the top left
-now reads `source · project ▸ model ▸ view` — the **first segment shows the
-active source** (icon + name, e.g. Browser OPFS) and its dropdown lists Sources
-(OPFS, localStorage, HTTP/S3, MCP bridge, _Add HTTP/S3 endpoint…_) above the
-projects of the active source. Use the dropdowns to switch source, project,
-model, or center view.
+now reads `source · project ▸ model ▸ view` — the **first segment identifies the
+open project's origin** (Local file, S3 endpoint, MCP live, or a browser storage
+backend). Its dropdown lists Sources (OPFS, localStorage, HTTP/S3, MCP bridge,
+_Add HTTP/S3 endpoint…_) above the projects of the active source. Use the
+dropdowns to switch source, project, model, or center view.
 
 ## 3. Pick a metamodel and a model
 
