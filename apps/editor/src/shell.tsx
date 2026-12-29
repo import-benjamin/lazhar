@@ -43,7 +43,7 @@ export interface ShellSnapshot {
   activeViewId: string;
   /** Known projects from the active store (for the project breadcrumb dropdown). */
   knownProjects: { id: string; name: string; updatedAt: string }[];
-  /** Selectable sources in the first breadcrumb segment (storage backends + MCP bridge). */
+  /** Selectable project inputs (storage backends + MCP bridge). */
   sources: { id: string; name: string; kind: "storage" | "sync"; icon: string; selected: boolean; meta?: string }[];
   outputs: { id: string; name: string; kind: "storage" | "sync"; icon: string; selected: boolean; meta?: string }[];
   activeSource: ProjectSource | null;
@@ -80,7 +80,7 @@ export interface ShellContext {
   toggleNotifications(): void;
   /** Save the current project to an output/storage target (S3, OPFS, local…). */
   saveToTarget(targetId: string): void;
-  /** Select a source from the first breadcrumb segment (storage backend id or "sync:<id>"). */
+  /** Select a project input (storage backend id or "sync:<id>"). */
   selectSource(id: string): void;
   selectOutput(id: string): void;
   /** Open a .lazhar.json project file from disk. */
@@ -185,12 +185,10 @@ interface BreadcrumbItem {
 interface BreadcrumbDropdownProps {
   label: string;
   icon?: string;
-  /** Leading context inside the segment button (e.g. the active source). */
-  prefix?: ProjectSource;
-  output?: ProjectSource;
+  roleLabel?: string;
+  detail?: string;
+  compact?: boolean;
   items: BreadcrumbItem[];
-  /** Optional labeled sections (rendered instead of the flat `items` list when provided). */
-  sections?: { label: string; items: BreadcrumbItem[] }[];
   /** Called when an item is clicked. */
   onSelect?: (id: string) => void;
   /** Per-item trailing action (e.g. delete a project). */
@@ -204,10 +202,11 @@ interface BreadcrumbDropdownProps {
   menuLabel?: string;
   /** Placeholder / aria-label of the menu search box. */
   searchPlaceholder?: string;
+  emptyHint?: string;
   disabled?: boolean;
 }
 
-/** Breadcrumb segment that morphs into a dropdown on click (project / model / view). */
+/** Breadcrumb segment with search, selection, and optional rename/actions. */
 function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
   const [open, setOpen] = createSignal(false);
   const [editing, setEditing] = createSignal(false);
@@ -242,17 +241,9 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
     if (!q) return true;
     return i.label.toLowerCase().includes(q) || (i.meta ?? "").toLowerCase().includes(q);
   };
-  const filtered = () => (props.sections ? props.sections.flatMap((s) => s.items) : props.items).filter(matches);
-  const sections = () =>
-    (props.sections ?? [{ label: props.menuLabel ?? "", items: props.items }]).map((s) => ({
-      ...s,
-      items: s.items.filter(matches),
-    }));
+  const filtered = () => props.items.filter(matches);
   const onSearchKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeMenu();
-    } else if (e.key === "Enter") {
+    if (e.key === "Enter") {
       const first = filtered()[0];
       if (first) {
         e.preventDefault();
@@ -274,9 +265,6 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
       e.preventDefault();
       if (idx <= 0) searchInput?.focus();
       else items[idx - 1]?.focus();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      closeMenu();
     }
   };
   const startRename = () => {
@@ -301,7 +289,13 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
 
   return (
     <div
-      class="editor-breadcrumb__model-group"
+      class={`editor-breadcrumb__model-group ${props.roleLabel ? "editor-breadcrumb__model-group--endpoint" : ""} ${props.compact ? "editor-breadcrumb__model-group--compact" : ""}`}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open()) return;
+        e.preventDefault();
+        closeMenu();
+        root?.querySelector<HTMLButtonElement>(".editor-breadcrumb__model")?.focus();
+      }}
       ref={(el) => {
         root = el;
       }}
@@ -332,39 +326,23 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
       >
         <button
           type="button"
-          class={`editor-breadcrumb__model ${props.output ? "editor-breadcrumb__model--io" : ""} ${open() ? "breadcrumb-model--open" : ""}`}
+          class={`editor-breadcrumb__model ${props.roleLabel ? "editor-breadcrumb__model--endpoint" : ""} ${open() ? "breadcrumb-model--open" : ""}`}
           aria-haspopup="menu"
           aria-expanded={open() ? "true" : "false"}
-          aria-label={`${props.label}${props.prefix ? ` — input ${props.prefix.detail}` : ""}${props.output ? ` — output ${props.output.detail}` : ""}`}
+          aria-label={`${props.roleLabel ? `${props.roleLabel}: ` : ""}${props.label}${props.detail ? ` — ${props.detail}` : ""}`}
+          title={props.detail}
           disabled={props.disabled}
           onClick={toggle}
         >
           <Show when={props.icon}>
             <Icon name={props.icon!} size={13} class="breadcrumb-seg-icon" />
           </Show>
-          <Show when={props.prefix}>
-            <span class="breadcrumb-seg-prefix" data-kind={props.prefix!.kind} title={`Input: ${props.prefix!.detail}`}>
-              <Icon name={props.prefix!.icon} size={11} />
-              <span class="breadcrumb-seg-prefix-label">{props.prefix!.label}</span>
+          <Show when={props.roleLabel} fallback={<span class="breadcrumb-seg-label">{props.label}</span>}>
+            <span class="editor-breadcrumb__endpoint-copy">
+              <span class="editor-breadcrumb__endpoint-role">{props.roleLabel}</span>
+              <span class="breadcrumb-seg-label">{props.label}</span>
             </span>
           </Show>
-          <Show when={props.output}>
-            <Show when={props.prefix}>
-              <span class="breadcrumb-seg-io-arrow">→</span>
-            </Show>
-            <span
-              class="breadcrumb-seg-prefix breadcrumb-seg-prefix--output"
-              data-kind={props.output!.kind}
-              title={`Output: ${props.output!.detail}`}
-            >
-              <Icon name={props.output!.icon} size={11} />
-              <span class="breadcrumb-seg-prefix-label">{props.output!.label}</span>
-            </span>
-          </Show>
-          <Show when={props.prefix || props.output}>
-            <span class="breadcrumb-seg-divider">·</span>
-          </Show>
-          <span class="breadcrumb-seg-label">{props.label}</span>
           <Icon name="chevron-down" size={12} class={`breadcrumb-chevron ${open() ? "open" : ""}`} />
         </button>
         <Show when={open()}>
@@ -397,7 +375,7 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
                 </button>
               </Show>
             </div>
-            <Show when={query().trim().length > 0 || (props.menuLabel && !props.sections)}>
+            <Show when={query().trim().length > 0 || props.menuLabel}>
               <div class="breadcrumb-menu__label">
                 {query().trim().length > 0
                   ? `${filtered().length} result${filtered().length === 1 ? "" : "s"}`
@@ -405,52 +383,45 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
               </div>
             </Show>
             <div class="breadcrumb-menu__list">
-              <For each={sections()}>
-                {(sec) => (
-                  <Show when={sec.items.length > 0}>
-                    <Show when={sec.label && props.sections}>
-                      <div class="breadcrumb-menu__label">{sec.label}</div>
+              <For each={filtered()}>
+                {(item) => (
+                  <div class={`breadcrumb-menu__item ${item.selected ? "selected" : ""}`} role="menuitem">
+                    <button
+                      type="button"
+                      class="breadcrumb-menu__item-main"
+                      onClick={() => {
+                        closeMenu();
+                        props.onSelect?.(item.id);
+                      }}
+                      onKeyDown={onItemKeyDown}
+                    >
+                      <Icon name={item.icon ?? "file"} size={13} class="breadcrumb-menu__item-icon" />
+                      <span class="breadcrumb-menu__item-name">{item.label}</span>
+                      <Show when={item.meta}>
+                        <span class="breadcrumb-menu__item-meta" title={item.meta}>
+                          {item.meta}
+                        </span>
+                      </Show>
+                      <Show when={item.selected}>
+                        <Icon name="check" size={13} class="breadcrumb-menu__check" />
+                      </Show>
+                    </button>
+                    <Show when={props.itemAction}>
+                      <button
+                        type="button"
+                        class={`breadcrumb-menu__item-action ${props.itemAction!.danger ? "breadcrumb-menu__item-action--danger" : ""}`}
+                        title={props.itemAction!.title}
+                        aria-label={`${props.itemAction!.title} ${item.label}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          closeMenu();
+                          props.itemAction!.onAction(item.id);
+                        }}
+                      >
+                        <Icon name={props.itemAction!.icon} size={12} />
+                      </button>
                     </Show>
-                    <For each={sec.items}>
-                      {(item) => (
-                        <div class={`breadcrumb-menu__item ${item.selected ? "selected" : ""}`} role="menuitem">
-                          <button
-                            type="button"
-                            class="breadcrumb-menu__item-main"
-                            onClick={() => {
-                              closeMenu();
-                              props.onSelect?.(item.id);
-                            }}
-                            onKeyDown={onItemKeyDown}
-                          >
-                            <Icon name={item.icon ?? "file"} size={13} class="breadcrumb-menu__item-icon" />
-                            <span class="breadcrumb-menu__item-name">{item.label}</span>
-                            <Show when={item.meta}>
-                              <span class="breadcrumb-menu__item-meta">{item.meta}</span>
-                            </Show>
-                            <Show when={item.selected}>
-                              <Icon name="check" size={13} class="breadcrumb-menu__check" />
-                            </Show>
-                          </button>
-                          <Show when={props.itemAction}>
-                            <button
-                              type="button"
-                              class={`breadcrumb-menu__item-action ${props.itemAction!.danger ? "breadcrumb-menu__item-action--danger" : ""}`}
-                              title={props.itemAction!.title}
-                              aria-label={`${props.itemAction!.title} ${item.label}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                closeMenu();
-                                props.itemAction!.onAction(item.id);
-                              }}
-                            >
-                              <Icon name={props.itemAction!.icon} size={12} />
-                            </button>
-                          </Show>
-                        </div>
-                      )}
-                    </For>
-                  </Show>
+                  </div>
                 )}
               </For>
               <Show when={filtered().length === 0}>
@@ -465,7 +436,9 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
                         <span class="breadcrumb-menu__empty-title">
                           No {props.menuLabel?.toLowerCase() ?? "items"} yet
                         </span>
-                        <span class="breadcrumb-menu__empty-sub">Use the actions below to create one.</span>
+                        <span class="breadcrumb-menu__empty-sub">
+                          {props.emptyHint ?? "Use the actions below to create one."}
+                        </span>
                       </>
                     }
                   >
@@ -502,61 +475,78 @@ function BreadcrumbDropdown(props: BreadcrumbDropdownProps) {
   );
 }
 
-function ProjectBreadcrumb(props: ShellProps) {
-  const label = () => props.snapshot.project?.name ?? "Untitled project";
-  const activeSource = () => props.snapshot.activeSource;
-  const source = () => (props.snapshot.project ? props.snapshot.projectSource : activeSource());
-  const output = () => props.snapshot.projectOutput;
-  // projects can be deleted from non-live sources only (the MCP bridge has no delete message)
-  const projectsDeletable = () => activeSource()?.kind === "storage";
+function InputBreadcrumb(props: ShellProps) {
+  const source = () => (props.snapshot.project ? props.snapshot.projectSource : props.snapshot.activeSource);
   return (
     <BreadcrumbDropdown
-      label={label()}
+      roleLabel="Input"
+      label={source()?.label ?? "Choose input"}
+      icon={source()?.icon ?? "database"}
+      detail={source()?.detail ?? "Choose where to open projects"}
+      onSelect={(id) => props.ctx.selectSource(id)}
+      menuLabel="Browse source"
+      searchPlaceholder="Search input sources…"
+      items={props.snapshot.sources.map((source) => ({
+        id: source.id,
+        label: source.name,
+        meta: source.meta ?? source.kind,
+        selected: source.selected,
+        icon: source.icon,
+      }))}
+      actions={[
+        { label: "Open local file…", icon: "folder-open", onClick: () => props.ctx.openFile() },
+        { label: "Add HTTP/S3 endpoint…", icon: "cloud", onClick: () => props.ctx.addEndpoint() },
+      ]}
+    />
+  );
+}
+
+function OutputBreadcrumb(props: ShellProps) {
+  const output = () => props.snapshot.projectOutput;
+  return (
+    <BreadcrumbDropdown
+      roleLabel="Output"
+      label={output()?.label ?? "Choose output"}
+      icon={output()?.icon ?? "save"}
+      detail={
+        output()?.detail ??
+        (props.snapshot.project ? "Choose where this project saves or syncs" : "Open a project to choose an output")
+      }
+      disabled={!props.snapshot.project}
+      onSelect={(id) => props.ctx.selectOutput(id)}
+      menuLabel="Project output"
+      searchPlaceholder="Search output targets…"
+      emptyHint="No storage or MCP outputs are available."
+      items={props.snapshot.outputs.map((output) => ({
+        id: output.id,
+        label: output.name,
+        meta: output.meta ?? output.kind,
+        selected: output.selected,
+        icon: output.icon,
+      }))}
+    />
+  );
+}
+
+function ProjectBreadcrumb(props: ShellProps) {
+  // projects can be deleted from non-live sources only (the MCP bridge has no delete message)
+  const projectsDeletable = () => props.snapshot.activeSource?.kind === "storage";
+  return (
+    <BreadcrumbDropdown
+      label={props.snapshot.project?.name ?? "Untitled project"}
       icon="folder"
-      prefix={source() ?? undefined}
-      output={output() ?? undefined}
       renamable={!!props.snapshot.project}
       onRename={(name) => props.ctx.renameProject(name)}
-      onSelect={(id) => {
-        if (id.startsWith("out:")) props.ctx.selectOutput(id.slice(4));
-        else if (id.startsWith("sync:")) props.ctx.selectSource(id);
-        else if (id.startsWith("src:")) props.ctx.selectSource(id);
-        else props.ctx.switchProject?.(id);
-      }}
-      searchPlaceholder="Search sources, outputs, projects…"
-      items={[]}
-      sections={[
-        {
-          label: "Browse source",
-          items: props.snapshot.sources.map((s) => ({
-            id: s.id,
-            label: s.name,
-            meta: s.meta ?? s.kind,
-            selected: s.selected,
-            icon: s.icon,
-          })),
-        },
-        {
-          label: "Project output",
-          items: props.snapshot.outputs.map((o) => ({
-            id: o.id,
-            label: o.name,
-            meta: o.meta ?? o.kind,
-            selected: o.selected,
-            icon: o.icon,
-          })),
-        },
-        {
-          label: "Projects",
-          items: (props.snapshot.knownProjects ?? []).map((p) => ({
-            id: p.id,
-            label: p.name,
-            meta: new Date(p.updatedAt).toLocaleString(),
-            selected: p.id === props.snapshot.project?.id,
-            icon: "folder",
-          })),
-        },
-      ]}
+      onSelect={(id) => props.ctx.switchProject?.(id)}
+      menuLabel="Projects"
+      searchPlaceholder="Search projects…"
+      items={(props.snapshot.knownProjects ?? []).map((project) => ({
+        id: project.id,
+        label: project.name,
+        meta: new Date(project.updatedAt).toLocaleString(),
+        selected: project.id === props.snapshot.project?.id,
+        icon: "folder",
+      }))}
       itemAction={
         projectsDeletable()
           ? {
@@ -567,11 +557,7 @@ function ProjectBreadcrumb(props: ShellProps) {
             }
           : undefined
       }
-      actions={[
-        { label: "New project", icon: "plus", onClick: () => props.ctx.newProject?.() },
-        { label: "Open local file…", icon: "folder-open", onClick: () => props.ctx.openFile() },
-        { label: "Add HTTP/S3 endpoint…", icon: "cloud", onClick: () => props.ctx.addEndpoint() },
-      ]}
+      actions={[{ label: "New project", icon: "plus", onClick: () => props.ctx.newProject?.() }]}
     />
   );
 }
@@ -604,6 +590,8 @@ function ModelBreadcrumb(props: ShellProps) {
     <BreadcrumbDropdown
       label={currentName()}
       icon="file"
+      detail="Switch model"
+      compact
       renamable={props.snapshot.hasSession}
       onRename={(name) => props.ctx.renameModel(name)}
       onSelect={(id) => props.ctx.switchToModel(id)}
@@ -645,6 +633,8 @@ function ViewBreadcrumb(props: ShellProps) {
     <BreadcrumbDropdown
       label={props.snapshot.viewPlugins.find((v) => v.id === props.snapshot.activeViewId)?.name ?? "Canvas"}
       icon="layout-dashboard"
+      detail="Switch center view"
+      compact
       onSelect={(id) => props.ctx.setView(id)}
       menuLabel="Views"
       searchPlaceholder="Search views…"
@@ -720,8 +710,18 @@ export function EditorAppbar(props: ShellProps) {
   return (
     <header class="editor-appbar">
       <nav class="editor-breadcrumb" aria-label="Breadcrumb">
-        <ProjectBreadcrumb ctx={props.ctx} snapshot={props.snapshot} />
+        <div class="editor-breadcrumb__route" role="group" aria-label="Project input and output">
+          <InputBreadcrumb ctx={props.ctx} snapshot={props.snapshot} />
+          <span class="editor-breadcrumb__route-arrow" aria-hidden="true">
+            →
+          </span>
+          <OutputBreadcrumb ctx={props.ctx} snapshot={props.snapshot} />
+        </div>
         <BridgeStatusChip />
+        <span class="editor-breadcrumb__route-separator" aria-hidden="true">
+          ·
+        </span>
+        <ProjectBreadcrumb ctx={props.ctx} snapshot={props.snapshot} />
         <Icon name="chevron-right" size={13} class="editor-breadcrumb__separator" />
         <ModelBreadcrumb ctx={props.ctx} snapshot={props.snapshot} />
         <Icon name="chevron-right" size={13} class="editor-breadcrumb__separator" />

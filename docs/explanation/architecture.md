@@ -60,14 +60,14 @@ a workflow declares typed input/output ports per step; a plugin declares
 
 ## Where sources are picked
 
-The **first breadcrumb segment** separates **Browse source** from **Project
-output**. Browse source lists every registered **storage backend** (OPFS,
+The **Input** and **Output** breadcrumb segments edit the project route
+independently. Input lists every registered **storage backend** (OPFS,
 localStorage, HTTP/S3) and every **sync endpoint** (the MCP WebSocket bridge) as
-plugin contributions, next to the projects of the active source. Project output
-independently chooses where the open project saves or syncs, shown as
-**input → output**. Picking the MCP browse source opens the websocket — its
-status chip then appears in the breadcrumb (never in the status bar) and is
-visible only while the socket is open.
+plugin contributions. The adjacent **Project** segment lists projects from the
+active source. Output independently chooses where the open project saves or
+syncs, shown as **input → output · project**. Picking the MCP input opens the
+websocket — its status chip then appears in the breadcrumb (never in the status
+bar) and is visible only while the socket is open.
 
 ## Where models are edited and exported
 

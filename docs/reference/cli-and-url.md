@@ -26,11 +26,11 @@
 
 ## Editor URL parameters
 
-| Parameter                 | Effect                                                                                                                                                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `?bridge=ws://host:port`  | force-connect the live bridge to this URL on load (otherwise it connects when the MCP source is picked in the first breadcrumb segment; the ws chip shows in the breadcrumb only while a websocket is open) |
-| `?bridge=off`             | disable the bridge                                                                                                                                                                                          |
-| `?storage-base=https://…` | override the HTTP/S3 storage backend `baseUrl` from the `storage-http` plugin manifest                                                                                                                      |
+| Parameter                 | Effect                                                                                                                                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `?bridge=ws://host:port`  | force-connect the live bridge to this URL on load (otherwise it connects when the MCP source is picked in the Input breadcrumb; the ws chip shows in the breadcrumb only while a websocket is open) |
+| `?bridge=off`             | disable the bridge                                                                                                                                                                                  |
+| `?storage-base=https://…` | override the HTTP/S3 storage backend `baseUrl` from the `storage-http` plugin manifest                                                                                                              |
 
 ## Editor keyboard shortcuts
 
