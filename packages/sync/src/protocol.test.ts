@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { decodeMessage, encodeMessage, hello, modelSync, PROTOCOL_VERSION, type CatalogMessage, type ProjectSyncMessage, type SyncMessage } from "./index";
+import { decodeMessage, encodeMessage, hello, modelSync, PROTOCOL_VERSION, type CatalogMessage, type ProjectPushMessage, type ProjectPushResultMessage, type ProjectSyncMessage, type SyncMessage } from "./index";
 
 describe("sync protocol", () => {
   test("hello round-trips", () => {
@@ -27,7 +27,7 @@ describe("sync protocol", () => {
     if (decoded.ok) expect(decoded.message).toEqual(msg);
   });
 
-  test("catalog and project-sync round-trip", () => {
+  test("catalog, project sync, and handoff messages round-trip", () => {
     const catalog: CatalogMessage = {
       type: "catalog",
       origin: "mcp-1",
@@ -42,7 +42,9 @@ describe("sync protocol", () => {
         models: [{ id: "model-1", name: "Net", metamodelId: "mm", metamodelLabel: "Network-lite", model: { metamodelId: "mm", elements: [], relationships: [] }, view: { positions: {}, viewport: { x: 0, y: 0, scale: 1 } } }],
       },
     };
-    const msgs: SyncMessage[] = [catalog, psync, { type: "request", origin: "e1", kind: "project", projectId: "p-1" }];
+    const push: ProjectPushMessage = { type: "project-push", origin: "e1", project: psync.project };
+    const result: ProjectPushResultMessage = { type: "project-push-result", origin: "mcp-1", projectId: "p-1", ok: true, errors: [] };
+    const msgs: SyncMessage[] = [catalog, psync, push, result, { type: "request", origin: "e1", kind: "project", projectId: "p-1" }];
     for (const msg of msgs) {
       const decoded = decodeMessage(encodeMessage(msg));
       expect(decoded.ok).toBe(true);

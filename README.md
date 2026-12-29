@@ -20,12 +20,13 @@ client's own device, and the browser editor talks to it over a local WebSocket.
 - **Diagram editing** — PixiJS WebGL canvas plugin (drag, connect,
   multi-select, error highlights, auto-layout) plus a syntax-highlighted **JSON
   editor** plugin; more editor plugins plug into the same `editors` point.
-- **Any source** — open/save projects from OPFS, localStorage, an HTTP/S3
-  endpoint (bearer / API-key / presigned-URL auth), a local file, or the
-  **MCP bridge**, all selectable from the first breadcrumb segment.
+- **Independent input/output** — open projects from OPFS, localStorage, an
+  HTTP/S3 endpoint (bearer / API-key / presigned-URL auth), a local file, or the
+  **MCP bridge**, then choose a different storage or MCP output. The breadcrumb
+  shows the route as **input → output**.
 - **LLM co-design** — `apps/mcp` exposes the kernel as MCP tools over stdio;
-  with `--ws` it hosts a localhost WebSocket bridge for live, last-writer-wins
-  sync between the canvas and the agent.
+  with `--ws` it hosts a localhost WebSocket bridge. Push the current project to
+  the bridge for live, last-writer-wins sync between the canvas and the agent.
 - **Export** — canvas image (WebP/PNG), model/metamodel JSON, whole-project
   `.lazhar.json`, Markdown hand-off (`SPEC.md`), or straight through MCP.
 - **Workflows** — typed DAGs of plugin steps with compile-time checks,

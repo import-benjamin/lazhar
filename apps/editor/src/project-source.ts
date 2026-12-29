@@ -34,6 +34,15 @@ export function storageProjectSource(entry: StorageSourceEntry, baseUrl = entry.
   };
 }
 
+export function storageProjectOutput(
+  backend: { id: string; name: string },
+  entry?: StorageSourceEntry,
+  baseUrl = entry?.baseUrl
+): ProjectSource {
+  if (!entry) return { id: backend.id, kind: "storage", label: backend.name, detail: backend.name, icon: "database" };
+  return { ...storageProjectSource(entry, baseUrl), id: backend.id };
+}
+
 export function mcpProjectSource(id: string, url: string): ProjectSource {
   return {
     id: `sync:${id}`,

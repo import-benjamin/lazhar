@@ -4,6 +4,7 @@ import {
   isMcpProjectSource,
   localFileSource,
   mcpProjectSource,
+  storageProjectOutput,
   storageProjectSource,
 } from "./project-source";
 
@@ -25,6 +26,19 @@ describe("project source identity", () => {
     expect(source.detail).toContain("Team bucket");
     expect(source.detail).toContain("https://s3.example.com/lazhar");
     expect(isMcpProjectSource(source)).toBe(false);
+  });
+
+  test("uses the real backend id for an independent S3 output", () => {
+    const output = storageProjectOutput(
+      { id: "http:https://s3.example.com/lazhar", name: "Team bucket" },
+      { id: "http-s3", name: "Team bucket", kind: "http", baseUrl: "https://s3.example.com/lazhar" }
+    );
+    expect(output).toMatchObject({
+      id: "http:https://s3.example.com/lazhar",
+      kind: "storage",
+      label: "S3 · Team bucket",
+      icon: "cloud",
+    });
   });
 
   test("identifies only MCP websocket projects as live-sync sources", () => {

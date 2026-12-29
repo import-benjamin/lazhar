@@ -31,8 +31,10 @@ const INITIAL_SNAPSHOT: ShellSnapshot = {
   activeViewId: "canvas",
   knownProjects: [],
   sources: [],
+  outputs: [],
   activeSource: null,
   projectSource: null,
+  projectOutput: null,
   bridgeStatus: "off",
 };
 

@@ -2,7 +2,8 @@
 
 Projects are saved through **storage plugins** (`contributes.storage`). The
 welcome screen's storage selector lists every backend the loaded plugins
-declare; the active one persists the open project automatically.
+declare. **Browse source** chooses where to open projects; **Project output**
+independently chooses where the open project saves or syncs.
 
 ## Built-in backends
 
@@ -19,17 +20,23 @@ Three ways to aim the HTTP backend at your endpoint:
 1. **Add it in the app**: first breadcrumb segment ▸ _Add HTTP/S3 endpoint…_ —
    enter a name, the endpoint URL and optional credentials, then _Add & use
    endpoint_. The source is registered and selected immediately (and appears
-   in the Sources list from then on).
+   in the Browse source list from then on).
 2. Edit `plugins/storage-http/manifest.json` and set
    `contributes.storage[0].baseUrl` to your endpoint.
 3. Leave the manifest and append the override to the app URL:
    `https://<your-pages-host>/?storage-base=https://s3.example.com/lazhar`.
 
-The first breadcrumb segment shows the open project's origin next to its name:
-**Local file** for filesystem imports, **S3 · endpoint name** for HTTP/S3 loads,
-and **MCP live** for websocket projects. Hover the badge for the filename,
-endpoint URL, or websocket URL and connection status. The **Sources** list still
-selects the backend used to browse projects.
+The first breadcrumb segment shows **input → output** next to the project name:
+**Local file**, **S3 · endpoint name**, browser storage, or **MCP live** on the
+input side, and the selected save/sync target on the output side. Hover either
+badge for its filename, endpoint URL, websocket URL, or connection status.
+**Browse source** selects where to open projects; **Project output** independently
+selects where this project saves or syncs.
+
+For example, choose **Open local file…**, then **Project output ▸ S3 · Team
+bucket**. The editor saves the project to that endpoint immediately and autosaves
+subsequent edits there while retaining **Local file** as the input. **Export ▸
+Save to …** remains available for a one-off copy without changing the output.
 
 The endpoint must answer:
 
@@ -44,7 +51,7 @@ Allow CORS from your hosting origin. Project files are plain
 
 ## Authentication (S3 / gateway endpoints)
 
-Select the HTTP/S3 source from the **first breadcrumb segment** (Sources ▸
+Select the HTTP/S3 source from the **first breadcrumb segment** (Browse source ▸
 HTTP endpoint). If the endpoint answers **401/403**, the editor opens an
 **Endpoint authentication** dialog:
 
