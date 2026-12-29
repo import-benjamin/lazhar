@@ -1581,10 +1581,6 @@ export class ModelCanvas {
 
 // --- geometry helpers ---------------------------------------------------------
 
-function anchor(self: P, other: P, _side: "in" | "out"): P {
-  return anchorW(self, other, NODE_W, _side);
-}
-
 /** Anchor on the node border, using the node's actual card width. */
 function anchorW(self: P, other: P, w: number, _side: "in" | "out"): P {
   const cy = self.y + NODE_H / 2;
