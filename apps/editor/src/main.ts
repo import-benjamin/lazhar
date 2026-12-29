@@ -26,6 +26,14 @@ function typeIcon(t: { icon?: string; categoryId: string } | undefined): string 
   return t?.icon ?? catIcon(t?.categoryId ?? "");
 }
 import { startLiveBridge } from "./live";
+import {
+  displayProjectSource,
+  isMcpProjectSource,
+  localFileSource,
+  mcpProjectSource,
+  storageProjectSource,
+  type ProjectSource,
+} from "./project-source";
 import { modelSync, type CatalogProject } from "@repo/sync";
 import {
   fetchMetamodelIndex,
@@ -94,6 +102,7 @@ let modelName = "Untitled model";
  * `.lazhar.json`. Project-less usage keeps working (localStorage views).
  */
 let project: ProjectDoc | null = null;
+let projectSource: ProjectSource | null = null;
 let projectStore: ProjectStore | null = null;
 let activeModelEntryId: string | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -151,21 +160,24 @@ function isActiveStorageEntry(e: {
   return b.id === id || b.name === e.name;
 }
 
-/** The source shown as the prefix of the first breadcrumb segment. */
-function activeSourceOf(): { id: string; name: string; icon: string; kind: "storage" | "sync" } | null {
-  if ((bridgeHandle?.status() ?? "off") !== "off") {
-    const s = [...state.syncPlugins.values()][0];
-    if (s) return { id: `sync:${s.id}`, name: s.name, icon: "plug-zap", kind: "sync" };
-  }
+function currentStorageSource(): ProjectSource | null {
   const entry = [...state.storageEntries.values()].find((e) => isActiveStorageEntry(e));
-  if (entry)
-    return {
-      id: `src:${entry.id}`,
-      name: entry.name,
-      icon: entry.kind === "http" ? "cloud" : entry.kind === "local" ? "hard-drive" : "database",
-      kind: "storage",
-    };
-  return null;
+  return entry ? storageProjectSource(entry, storageBaseOf(entry)) : null;
+}
+
+function currentMcpSource(): ProjectSource {
+  const entry = [...state.syncPlugins.values()][0];
+  return mcpProjectSource(entry?.id ?? "mcp-bridge", entry?.url || state.defaultBridgeUrl);
+}
+
+function activeSourceOf(): ProjectSource | null {
+  const status = bridgeHandle?.status() ?? "off";
+  const source = status !== "off" ? currentMcpSource() : currentStorageSource();
+  return source ? displayProjectSource(source, status) : null;
+}
+
+function projectSourceOf(): ProjectSource | null {
+  return projectSource ? displayProjectSource(projectSource, bridgeHandle?.status() ?? "off") : null;
 }
 
 /** Delete a project from the active non-live source; its models go with it (cascade). */
@@ -182,6 +194,7 @@ async function deleteProjectById(id: string): Promise<void> {
           await (await ensureStore()).remove(id);
           if (project?.id === id) {
             project = null;
+            projectSource = null;
             activeModelEntryId = null;
             modelName = "Untitled model";
             state.session = null;
@@ -367,6 +380,7 @@ function newProject(): void {
   if (project) captureCurrent();
   void saveNow();
   project = createProjectDoc();
+  projectSource = currentStorageSource();
   activeModelEntryId = null;
   modelName = "Untitled model";
   state.session = null;
@@ -377,12 +391,13 @@ function newProject(): void {
 }
 
 /** Open a project document (from file or store), capturing the current one. */
-function openProjectDoc(doc: ProjectDoc): void {
+function openProjectDoc(doc: ProjectDoc, source: ProjectSource | null): void {
   if (project) {
     captureCurrent();
     void saveNow();
   }
   project = doc;
+  projectSource = source;
   const entry = project.models.find((m) => m.id === project!.activeModelId) ?? project.models[0] ?? null;
   // Reset first: switchToModel early-returns when the target is already the
   // active entry id, so pre-setting it would silently skip opening the model.
@@ -434,8 +449,10 @@ async function openProjectFile(file: File): Promise<void> {
     toast(res.errors[0] ?? "Could not open the project", "error");
     return;
   }
-  openProjectDoc(res.doc);
-  toast(`Opened “${res.doc.name}” (${res.doc.models.length} ${res.doc.models.length === 1 ? "model" : "models"})`);
+  openProjectDoc(res.doc, localFileSource(file.name));
+  toast(
+    `Opened “${res.doc.name}” from local filesystem (${res.doc.models.length} ${res.doc.models.length === 1 ? "model" : "models"})`
+  );
 }
 
 function exportProjectFile(): void {
@@ -863,7 +880,7 @@ function syncUI() {
           kind: "storage" as const,
           icon: e.kind === "http" ? "cloud" : e.kind === "local" ? "hard-drive" : "database",
           selected: isActiveStorageEntry(e),
-          meta: e.kind === "http" ? (storageBaseOf(e) ?? "") : e.kind,
+          meta: e.kind === "http" ? `S3 · ${storageBaseOf(e) ?? ""}` : e.kind,
         })),
         ...[...state.syncPlugins.values()].map((s) => ({
           id: `sync:${s.id}`,
@@ -876,6 +893,7 @@ function syncUI() {
       ],
       bridgeStatus: bridgeHandle?.status() ?? "off",
       activeSource: activeSourceOf(),
+      projectSource: projectSourceOf(),
     },
     state.tool
   );
@@ -958,14 +976,16 @@ const toolbarCtx: ToolbarCtx = {
     // open the project by id from the store
     void (async () => {
       try {
-        const doc = await (await ensureStore()).load(id);
+        const store = await ensureStore();
+        const source = currentStorageSource();
+        const doc = await store.load(id);
         if (!doc) {
           toast(`Project ${id} not found`, "error");
           return;
         }
         const errors = await ensureMetamodelsForDoc(doc);
         if (errors.length > 0) toast(errors[0]!, "error");
-        openProjectDoc(doc);
+        openProjectDoc(doc, source);
         toast(`Opened “${doc.name}”`);
       } catch (e) {
         toast(`Open failed: ${e instanceof Error ? e.message : e}`, "error");
@@ -1924,7 +1944,7 @@ function welcomeTile(): HTMLElement {
         ${[...state.storageBackends.values()].map((b) => `<option value="${esc(b.id)}" ${state.storage?.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
       </select>
       <div class="flex-1"></div>
-      ${project ? "" : `<button id="w-proj-open" class="btn-slim"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i>Open file…</button>`}
+      ${project ? "" : `<button id="w-proj-open" class="btn-slim"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i>Open local file…</button>`}
       ${project ? "" : `<button id="w-mcp-connect" class="btn-slim" title="Connect to the MCP WebSocket bridge and list its in-memory projects"><i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>MCP bridge…</button>`}
     </div>
     <div id="welcome-recents" class="welcome-choice-list"></div>
@@ -2002,6 +2022,7 @@ function welcomeTile(): HTMLElement {
         </button>`);
         card.addEventListener("click", async () => {
           const store = await ensureStore();
+          const source = currentStorageSource();
           const doc = await store.load(r.id);
           if (!doc) {
             toast("Project could not be loaded", "error");
@@ -2009,7 +2030,7 @@ function welcomeTile(): HTMLElement {
           }
           const errors = await ensureMetamodelsForDoc(doc);
           if (errors.length > 0) toast(errors[0]!, "error");
-          openProjectDoc(doc);
+          openProjectDoc(doc, source);
           toast(`Opened “${doc.name}”`);
         });
         recents.append(card);
@@ -2816,7 +2837,7 @@ bridgeHandle = startLiveBridge(state, {
         pendingRemoteModelId = null;
       }
       try {
-        openProjectDoc(doc);
+        openProjectDoc(doc, currentMcpSource());
         toast(`Opened “${doc.name}” from MCP bridge (${doc.models.length} models)`);
         render();
       } catch (e) {
@@ -2825,6 +2846,7 @@ bridgeHandle = startLiveBridge(state, {
     })();
   },
   buildSync: (origin) => {
+    if (!isMcpProjectSource(projectSource)) return null;
     if (!state.session || !state.active || !activeModelEntryId) return null;
     return modelSync({
       origin,
@@ -2837,6 +2859,7 @@ bridgeHandle = startLiveBridge(state, {
     });
   },
   applyRemote: (msg) => {
+    if (project && !isMcpProjectSource(projectSource)) return;
     if (!project || msg.projectId !== project.id || !msg.modelId || !msg.doc) {
       // model-sync for a project we don't have open: pull it from the bridge
       if (msg.projectId && msg.projectId !== project?.id && remoteCatalog.some((p) => p.id === msg.projectId)) {

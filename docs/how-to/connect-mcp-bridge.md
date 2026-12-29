@@ -36,10 +36,12 @@ longer in the status bar) showing `…` / `live` / `retry`.
 
 ## 4. Use it
 
-- Open the same project in the editor on both sides.
+- Open the same project in the editor on both sides. Only bridge-opened projects
+  are labeled **MCP live** and broadcast edits; projects from every other source
+  keep their own source badge and are not sent to the bridge.
 - Click the **ws chip** in the breadcrumb to open the live feed (every frame
   in/out, with a re-sync button).
-- Edit in the editor → pushed to the bridge and persisted by the server.
+- Edit in an MCP-opened project → pushed to the bridge and persisted by the server.
   Call `model_apply`/`model_replace` from the LLM → appears on the canvas.
 - From the welcome screen, **MCP bridge…** also pulls the server's catalog
   (projects/models) and loads a remote model into the editor.

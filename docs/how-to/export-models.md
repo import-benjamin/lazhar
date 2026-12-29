@@ -28,7 +28,7 @@ The `json-io` plugin provides:
 
 **Export project** downloads the whole project — all models, view state, ids,
 timestamps. This is the interchange format for static hosting and for the MCP
-server (`project_open <file>`). Re-open it later with **Open file…**.
+server (`project_open <file>`). Re-open it later with **Open local file…**.
 
 ## Through the MCP bridge
 
